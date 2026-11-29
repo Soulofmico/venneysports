@@ -6,16 +6,21 @@ Every date below comes from the real GitHub commit history of [`Soulofmico/venne
 
 | | |
 |---|---|
-| Total commits | **58** |
-| Releases on GitHub | **34** (v8 to v22.7.3) |
+| Total commits | **61** |
+| Releases on GitHub | **35** (v8 to v22.8.0) |
 | Day 1 (first commit) | Tue Nov 24, 2026 · 2:16 PM CST ([`093fa9e`](https://github.com/Soulofmico/venneysports/commit/093fa9eb2b436901709369f3f009afd4b4e8aabb)) |
-| Latest release | Sun Nov 29, 2026 · 2:29 AM CST ([`5f73ed2`](https://github.com/Soulofmico/venneysports/commit/5f73ed2e17fd5c3da55d85ac720c9afdfa5aadf2)) |
+| Latest release | Sun Nov 29, 2026 · 2:38 AM CST ([`efdd4b5`](https://github.com/Soulofmico/venneysports/commit/efdd4b5af55caa6a8e63d936107ebf41eb07e259)) |
 | Active days | 6 (Nov 24, Nov 25, Nov 26, Nov 27, Nov 28, Nov 29) |
-| Current live version | **v22.7.3** |
+| Current live version | **v22.8.0** |
 | Live app | https://soulofmico.github.io/venneysports/ |
-| Generated | Nov 29, 2026 · 2:29 AM CST |
+| Generated | Nov 29, 2026 · 2:38 AM CST |
 
 ## Releases (newest first)
+
+### v22.8.0 · Sun Nov 29, 2026 · 2:38 AM CST
+Shared Community feed. Until now every Community post lived only in that device's local storage, so two signed-in people could not see each other's posts. When you are signed in, new posts are written to a Firestore collection, community_posts (id, name, text, sport, bet, time, authorUid, likes, comments), fetched when you open Community, and kept live. Posting requires sign-in. Each post shows only its author's role badge from config/roles by authorUid, never the viewer's badge. Posts already on a device are not deleted: if a local post has your authorUid it is uploaded once (idempotent by post id) so others can see it; older posts with no account id stay on that device only and are described that way in the feed. If you are signed out or offline, the app falls back to the local feed. Display names on posts keep capital letters exactly as typed, and the same language check as usernames applies (a rejected name is not written). The in-app Privacy Policy now says that signed-in Community posts are stored in Firebase and visible to other signed-in users. The setup guide (docs/ACCOUNTS_SETUP.md) has the complete merged Firestore rules: existing users/{uid} and public-read config/roles (no client writes), plus community_posts (public read; create only when signed in and authorUid matches the signed-in user, with size limits; update limited to likes and comments; delete only by the author; everything else closed). Those rules must be published in the Firebase console before shared Community works on the live site. Firebase web config unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. The 21+ gate, splits disclaimer, midnight-purple theme, not-a-gambling-site banner and helplines are unchanged. Tests: headless Chromium at 390x844 and 1280x800 with simulated Auth and Firestore, The Odds API blocked (0 credits). New community checks 14/14 (two accounts see each other's posts, badges are the author's, local and legacy posts are retained, signed-out posting is refused and other people's posts are hidden, re-upload does not overwrite, SoulOfMico and Classic stay exact, a blocked display name is not stored). Identity, username, and language checks from v22.7 still passed on this build aside from version-string assertions that looked for v22.7.x.
+
+Commit [`efdd4b5`](https://github.com/Soulofmico/venneysports/commit/efdd4b5af55caa6a8e63d936107ebf41eb07e259) · _v22.8.0: shared Firestore community feed so signed-in users can see each others posts_
 
 ### v22.7.3 · Sun Nov 29, 2026 · 2:29 AM CST
 Usernames keep capital letters exactly as typed, and a language check rejects offensive names before they are saved. The editor and sign-up field used to force lowercase on every keystroke, and the stored handle, Community display name, Auth display name, and cloud account username were all written in lowercase, so a name like SoulOfMico became soulofmico. Those paths now save and display the exact spelling. Reserved and already-taken checks stay case-insensitive, so the same name with different capitalization cannot be taken twice. A built-in English language check also runs whenever a username or Community display name is set or changed (sign-up, Edit profile, and other handle writes). It catches common evasions (character substitutions, repeated letters, separators between letters, mixed case) and uses a segment/word-boundary approach so ordinary words are not blocked. A rejected name is not written to this device, the Auth display name, or the cloud account, and sign-up is stopped before the account is created. The message shown in the field is "Username not allowed". Usernames already stored are left unchanged. Firebase web config unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. The 21+ gate, splits disclaimer, midnight-purple theme, not-a-gambling-site banner and helplines are unchanged. The setup guide (docs/ACCOUNTS_SETUP.md) documents exact-case usernames and the language check. Tests: headless Chromium at 390x844 and 1280x800 with a simulated auth adapter, The Odds API blocked (0 credits). New checks 18/18 (SoulOfMico stays SoulOfMico after sign-up, reload, and sign-out/in; Classic and Assassin-style names are allowed; blocked variants fail with the same message and are not stored; uniqueness is case-insensitive; an unedited stored handle is not rewritten). Username checks 13/13. Identity checks 23/23. Profile-editor checks 19/19. A live Firebase sign-up was not repeated for this patch.
@@ -277,6 +282,9 @@ These builds were made on Day 1 before the repository existed. Times are the sav
 | 56 | Sun Nov 29, 2026 · 2:16 AM CST | [`a03f6c2`](https://github.com/Soulofmico/venneysports/commit/a03f6c2fcd839c978ed9a95fec1aa9f27edf5ac3) | changelog: v22.7.2 per-account display names and author-only community badges |
 | 57 | Sun Nov 29, 2026 · 2:16 AM CST | [`c54dbad`](https://github.com/Soulofmico/venneysports/commit/c54dbad290a3276a841d2e11999d08779a712de5) | docs: v22.7.2 community posts, badges, and unchanged username stays exact |
 | 58 | Sun Nov 29, 2026 · 2:29 AM CST | [`5f73ed2`](https://github.com/Soulofmico/venneysports/commit/5f73ed2e17fd5c3da55d85ac720c9afdfa5aadf2) | v22.7.3: keep username capitalization exactly as typed and reject offensive usernames |
+| 59 | Sun Nov 29, 2026 · 2:29 AM CST | [`8e1ca20`](https://github.com/Soulofmico/venneysports/commit/8e1ca20c7e73d20b334d0e120ac4a61efe9f80ab) | changelog: v22.7.3 exact-case usernames and language check |
+| 60 | Sun Nov 29, 2026 · 2:29 AM CST | [`2780d7f`](https://github.com/Soulofmico/venneysports/commit/2780d7f63a5ee0849937bbbdade0348bc5725c06) | docs: v22.7.3 exact-case usernames and language check |
+| 61 | Sun Nov 29, 2026 · 2:38 AM CST | [`efdd4b5`](https://github.com/Soulofmico/venneysports/commit/efdd4b5af55caa6a8e63d936107ebf41eb07e259) | v22.8.0: shared Firestore community feed so signed-in users can see each others posts |
 
 ---
-Source: GitHub API commit list for `main`, fetched Nov 29, 2026 2:29 AM CST. Each SHA links to the commit on GitHub.
+Source: GitHub API commit list for `main`, fetched Nov 29, 2026 2:38 AM CST. Each SHA links to the commit on GitHub.
