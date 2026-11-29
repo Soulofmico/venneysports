@@ -6,16 +6,21 @@ Every date below comes from the real GitHub commit history of [`Soulofmico/venne
 
 | | |
 |---|---|
-| Total commits | **69** |
-| Releases on GitHub | **38** (v8 to v22.8.3) |
+| Total commits | **71** |
+| Releases on GitHub | **39** (v8 to v22.8.4) |
 | Day 1 (first commit) | Tue Nov 24, 2026 · 2:16 PM CST ([`093fa9e`](https://github.com/Soulofmico/venneysports/commit/093fa9eb2b436901709369f3f009afd4b4e8aabb)) |
-| Latest release | Sun Nov 29, 2026 · 3:38 AM CST ([`5d8bddc`](https://github.com/Soulofmico/venneysports/commit/5d8bddc4f622ad0c13c759862d84171c3c6abb3c)) |
+| Latest release | Sun Nov 29, 2026 · 3:42 AM CST ([`e279641`](https://github.com/Soulofmico/venneysports/commit/e279641923f6d53be5aac89f92903cf364465f1c)) |
 | Active days | 6 (Nov 24, Nov 25, Nov 26, Nov 27, Nov 28, Nov 29) |
-| Current live version | **v22.8.3** |
+| Current live version | **v22.8.4** |
 | Live app | https://soulofmico.github.io/venneysports/ |
-| Generated | Nov 29, 2026 · 3:38 AM CST |
+| Generated | Nov 29, 2026 · 3:42 AM CST |
 
 ## Releases (newest first)
+
+### v22.8.4 · Sun Nov 29, 2026 · 3:42 AM CST
+New-account email alerts are now on. A public Web3Forms key is configured, so when a new account is created the operations inbox gets a message titled "New VenneySports signup" that says a new person signed up for the VenneySports app and includes the username, email, and signup time in US Central Time. The key is public by design (an alias for the inbox, not a secret) and no recipient address is stored in the app. The fire-and-forget Firestore signups/{uid} list and the rest of the signup path are unchanged; email or list failures still never block sign-up. The setup guide notes that the public Web3Forms key is configured. Firebase web config unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. Tests: headless Chromium with a simulated auth adapter, The Odds API blocked (0 credits). Existing signup-notify checks 27/27.
+
+Commit [`e279641`](https://github.com/Soulofmico/venneysports/commit/e279641923f6d53be5aac89f92903cf364465f1c) · _v22.8.4: turn on new-account email alerts with the public Web3Forms key_
 
 ### v22.8.3 · Sun Nov 29, 2026 · 3:38 AM CST
 Bottom navigation labels no longer crowd each other. With eight tabs, the Community label could sit tight against Trends and More, especially when that tab was active (the active color made the word look heavier). All eight labels now share a slightly smaller even size (0.58rem at 430px and below, tighter on narrower phones), the same font weight when a tab is active or not, tighter letter-spacing, and equal flex columns with overflow clipped. Measured label boxes keep at least a 3px gap at 320, 360, 375, 390, 430 and 1280 widths, with Community active and inactive. Icons, theme, and the rest of the app are unchanged. Firebase web config unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. Tests: headless Chromium at those six widths, The Odds API blocked (0 credits), 30/30 gap and active-state checks.
@@ -308,6 +313,8 @@ These builds were made on Day 1 before the repository existed. Times are the sav
 | 67 | Sun Nov 29, 2026 · 3:21 AM CST | [`e02e3b6`](https://github.com/Soulofmico/venneysports/commit/e02e3b632286a8ba9c983261f0dd40827f3003bf) | v22.8.2: signup list and email alert, Community tab, remove badge white ring |
 | 68 | Sun Nov 29, 2026 · 3:21 AM CST | [`fecf079`](https://github.com/Soulofmico/venneysports/commit/fecf0794666b29ae509b50ea2bcdecf057d130ff) | changelog: v22.8.2 signup list and email alert, Community tab, badge ring |
 | 69 | Sun Nov 29, 2026 · 3:38 AM CST | [`5d8bddc`](https://github.com/Soulofmico/venneysports/commit/5d8bddc4f622ad0c13c759862d84171c3c6abb3c) | v22.8.3: space out bottom nav labels so Community does not crowd Trends or More |
+| 70 | Sun Nov 29, 2026 · 3:38 AM CST | [`b6162d2`](https://github.com/Soulofmico/venneysports/commit/b6162d2f07046bc7baf660c04c43bc68c8ae00ad) | changelog: v22.8.3 space out bottom nav labels |
+| 71 | Sun Nov 29, 2026 · 3:42 AM CST | [`e279641`](https://github.com/Soulofmico/venneysports/commit/e279641923f6d53be5aac89f92903cf364465f1c) | v22.8.4: turn on new-account email alerts with the public Web3Forms key |
 
 ---
-Source: GitHub API commit list for `main`, fetched Nov 29, 2026 3:38 AM CST. Each SHA links to the commit on GitHub.
+Source: GitHub API commit list for `main`, fetched Nov 29, 2026 3:42 AM CST. Each SHA links to the commit on GitHub.
