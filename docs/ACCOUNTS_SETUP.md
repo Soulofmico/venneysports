@@ -128,6 +128,11 @@ Accounts switch on only when `apiKey`, `authDomain`, `projectId` and `appId` are
 - If you do not change your username, it stays exactly as entered and stored. Sign-in, profile load, sync, and saving Edit profile with the field unchanged will not reset it or replace it with an email prefix or a Google name.
 - Google full names (for example a first and last name) are not turned into a handle automatically. You can still pick a username in Edit profile; the editor will suggest a sanitized version of the Google name if you do not already have one.
 
+
+## Usernames (v22.7.3)
+- Capital letters are kept exactly as typed on sign-up, Edit profile, the Community display name, the Auth display name, and the cloud account username, and they are shown that way everywhere. Reserved and already-taken checks are case-insensitive, so the same name with different capitalization cannot be taken twice.
+- A username or Community display name that contains offensive language is rejected with the message "Username not allowed" and is not written to the device, the Auth display name, or the cloud account. The same check runs at sign-up before an account is created. Usernames already stored are left unchanged.
+
 ## Community posts and badges (v22.7.2)
 - Each community post stores the author's Firebase UID (`authorUid`) when it is created. The badge on a post is resolved only from that UID against `config/roles`. The viewer's own badge is never applied to someone else's post.
 - Older posts that have no author UID are left exactly as typed (text, name, attached bet, likes, comments, time). They render with their stored name and with no badge.
