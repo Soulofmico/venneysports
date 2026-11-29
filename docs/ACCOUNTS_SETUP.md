@@ -55,6 +55,8 @@ service cloud.firestore {
 Each account's data lives in one document, `users/{uid}`. No one can read anyone else's.
 
 ## 6. Paste the config into the app
+
+> **Done in v22.6.2:** the config for project `venneysports-6d774` is already in `src/auth_config.js` and live. Until steps 2–5 are finished, the app shows plain messages such as "This sign-in option isn't turned on yet" or "Cloud sync isn't turned on yet" and keeps everything on the device. The instructions below are only needed if the project ever changes.
 Open `src/auth_config.js` and fill in the values from step 1:
 
 ```js
