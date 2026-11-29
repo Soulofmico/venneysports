@@ -121,10 +121,16 @@ Accounts switch on only when `apiKey`, `authDomain`, `projectId` and `appId` are
 - Verification does **not** block using the app or cloud sync yet. Firestore rules don't require it.
 - If emails don't arrive: check spam, check **Authentication → Templates → Email address verification** is enabled, and check **Authentication → Users** to confirm the account exists. Firebase's default sender is `noreply@<project>.firebaseapp.com`.
 
+## Usernames (v22.7.1)
+- On **Create account**, there is an optional **Username** field (3–20 characters, letters, numbers and underscores only). If you enter one, it becomes your profile handle (@username), the name on the Account screen, your Community display name, and the Firebase Auth display name, and it is stored on your cloud account document.
+- Sign-in still asks only for email and password. After you sign in, the app restores the username from the cloud profile (or from the account record / a handle already saved as the Auth display name). A blank value never overwrites a username you already set.
+- Saving a username in **Edit profile** also updates the Auth display name and uploads with the next sync (triggered immediately, not only on the 4-second watcher).
+- Google full names (for example a first and last name) are not turned into a handle automatically. You can still pick a username in Edit profile; the editor will suggest a sanitized version of the Google name if you do not already have one.
+
 ## What syncs
 - Bets (including parlay legs and bets added from the slip reader)
 - Starting bankroll, unit size, goal, bankroll ledger, risk limits, sportsbooks list
-- Watchlist, alert settings, profile (name, avatar, favorite teams), open bet slip, a few view preferences, groups and promos you saved
+- Watchlist, alert settings, profile (username, avatar, bio, public-stats and hide-dollars flags), open bet slip, a few view preferences, groups and promos you saved
 
 ## What stays on the device
 - Odds and trends caches, API quota counters, the notification feed
