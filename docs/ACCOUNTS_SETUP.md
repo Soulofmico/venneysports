@@ -125,7 +125,14 @@ Accounts switch on only when `apiKey`, `authDomain`, `projectId` and `appId` are
 - On **Create account**, there is an optional **Username** field (3–20 characters, letters, numbers and underscores only). If you enter one, it becomes your profile handle (@username), the name on the Account screen, your Community display name, and the Firebase Auth display name, and it is stored on your cloud account document.
 - Sign-in still asks only for email and password. After you sign in, the app restores the username from the cloud profile (or from the account record / a handle already saved as the Auth display name). A blank value never overwrites a username you already set.
 - Saving a username in **Edit profile** also updates the Auth display name and uploads with the next sync (triggered immediately, not only on the 4-second watcher).
+- If you do not change your username, it stays exactly as entered and stored. Sign-in, profile load, sync, and saving Edit profile with the field unchanged will not reset it or replace it with an email prefix or a Google name.
 - Google full names (for example a first and last name) are not turned into a handle automatically. You can still pick a username in Edit profile; the editor will suggest a sanitized version of the Google name if you do not already have one.
+
+## Community posts and badges (v22.7.2)
+- Each community post stores the author's Firebase UID (`authorUid`) when it is created. The badge on a post is resolved only from that UID against `config/roles`. The viewer's own badge is never applied to someone else's post.
+- Older posts that have no author UID are left exactly as typed (text, name, attached bet, likes, comments, time). They render with their stored name and with no badge.
+- Sign-out and switching accounts do not delete the local post feed (`vs_community_v1`). Profile usernames are kept per account so one sign-in cannot overwrite another.
+
 
 ## What syncs
 - Bets (including parlay legs and bets added from the slip reader)
