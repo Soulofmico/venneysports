@@ -6,16 +6,21 @@ Every date below comes from the real GitHub commit history of [`Soulofmico/venne
 
 | | |
 |---|---|
-| Total commits | **40** |
-| Releases on GitHub | **27** (v8 to v22.6.2) |
+| Total commits | **42** |
+| Releases on GitHub | **28** (v8 to v22.6.3) |
 | Day 1 (first commit) | Tue Nov 24, 2026 · 2:16 PM CST ([`093fa9e`](https://github.com/Soulofmico/venneysports/commit/093fa9eb2b436901709369f3f009afd4b4e8aabb)) |
-| Latest release | Sat Nov 28, 2026 · 10:49 PM CST ([`0b4d59c`](https://github.com/Soulofmico/venneysports/commit/0b4d59c7f4d6da2e85f111a4584b4a919f790170)) |
+| Latest release | Sat Nov 28, 2026 · 11:56 PM CST ([`762d67d`](https://github.com/Soulofmico/venneysports/commit/762d67d013506c14aa46ea6657bef3dcf4d43e7d)) |
 | Active days | 5 (Nov 24, Nov 25, Nov 26, Nov 27, Nov 28) |
-| Current live version | **v22.6.2** |
+| Current live version | **v22.6.3** |
 | Live app | https://soulofmico.github.io/venneysports/ |
-| Generated | Nov 28, 2026 · 10:50 PM CST |
+| Generated | Nov 28, 2026 · 11:56 PM CST |
 
 ## Releases (newest first)
+
+### v22.6.3 · Sat Nov 28, 2026 · 11:56 PM CST
+Fix: buttons on the Create account / Sign in sheet could stop responding. Root cause: the sheet kept one shared busy flag while a sign-in attempt was running. If an attempt never finished (for example a Google sign-in window that was closed or lost, or a stalled connection), the flag stayed on, so Create account and Continue with Google stayed disabled even after ticking the 21+ box, and Sign in did nothing, until the app was reloaded. Now every attempt has a time limit (30 seconds for email, 60 seconds for Google), opening the sheet or switching tabs always starts with working buttons, a late answer from an old attempt is ignored, and the button reads Working… or Waiting for Google… while it waits, then shows a plain message if it times out. Firebase settings unchanged. New tests click and type in every sign-up field and press every button from five entry points in Chrome and Safari engines, at phone and laptop sizes, with Firebase simulated, blocked and slow.
+
+Commit [`762d67d`](https://github.com/Soulofmico/venneysports/commit/762d67d013506c14aa46ea6657bef3dcf4d43e7d) · _v22.6.3: fix sign-up/sign-in sheet buttons getting stuck disabled after an unfinished sign-in attempt (time limits, reset on open/tab switch)_
 
 ### v22.6.2 · Sat Nov 28, 2026 · 10:49 PM CST
 Cloud accounts switched on with the owner's Firebase project (no Analytics). If a sign-in method, the site address, or the cloud database isn't set up yet, the sign-in sheet says so in plain words and the app keeps working on the device: sync shows Offline and retries quietly instead of erroring. The website address was removed from the in-app Privacy Policy, from shared bet-slip text, and from the group-invite fallback message.
@@ -224,6 +229,8 @@ These builds were made on Day 1 before the repository existed. Times are the sav
 | 38 | Sat Nov 28, 2026 · 10:49 PM CST | [`0b4d59c`](https://github.com/Soulofmico/venneysports/commit/0b4d59c7f4d6da2e85f111a4584b4a919f790170) | v22.6.2: Firebase config wired in (accounts on; friendly fallbacks until console setup is finished); remove site domain from in-app Privacy Policy and share text |
 | 39 | Sat Nov 28, 2026 · 10:49 PM CST | [`d1f726b`](https://github.com/Soulofmico/venneysports/commit/d1f726bf7e625964988a1f9d4b68e5b36ca9663c) | docs: note Firebase config is wired in as of v22.6.2 |
 | 40 | Sat Nov 28, 2026 · 10:49 PM CST | [`abb9d3b`](https://github.com/Soulofmico/venneysports/commit/abb9d3ba2b1c2a3946f3ec197378c735b8698644) | changelog: v22.6.1 and v22.6.2 |
+| 41 | Sat Nov 28, 2026 · 10:50 PM CST | [`29d21e6`](https://github.com/Soulofmico/venneysports/commit/29d21e63d322f5b8e72feaf182e723afaafe6f5f) | changelog: document Nov 28 Firebase setup session under v22.6.2 |
+| 42 | Sat Nov 28, 2026 · 11:56 PM CST | [`762d67d`](https://github.com/Soulofmico/venneysports/commit/762d67d013506c14aa46ea6657bef3dcf4d43e7d) | v22.6.3: fix sign-up/sign-in sheet buttons getting stuck disabled after an unfinished sign-in attempt (time limits, reset on open/tab switch) |
 
 ---
-Source: GitHub API commit list for `main`, fetched Nov 28, 2026 10:50 PM CST. Each SHA links to the commit on GitHub.
+Source: GitHub API commit list for `main`, fetched Nov 28, 2026 11:56 PM CST. Each SHA links to the commit on GitHub.
