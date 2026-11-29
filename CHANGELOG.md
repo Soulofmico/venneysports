@@ -6,16 +6,21 @@ Every date below comes from the real GitHub commit history of [`Soulofmico/venne
 
 | | |
 |---|---|
-| Total commits | **73** |
-| Releases on GitHub | **40** (v8 to v22.8.5) |
+| Total commits | **75** |
+| Releases on GitHub | **41** (v8 to v22.8.6) |
 | Day 1 (first commit) | Tue Nov 24, 2026 · 2:16 PM CST ([`093fa9e`](https://github.com/Soulofmico/venneysports/commit/093fa9eb2b436901709369f3f009afd4b4e8aabb)) |
-| Latest release | Sun Nov 29, 2026 · 4:08 AM CST ([`2ce5088`](https://github.com/Soulofmico/venneysports/commit/2ce5088dab259946deedc674f58b7b270d439ef4)) |
+| Latest release | Sun Nov 29, 2026 · 4:24 AM CST ([`96bfcf2`](https://github.com/Soulofmico/venneysports/commit/96bfcf212eb939003b0f0f3ee3c0e59e939852f4)) |
 | Active days | 6 (Nov 24, Nov 25, Nov 26, Nov 27, Nov 28, Nov 29) |
-| Current live version | **v22.8.5** |
+| Current live version | **v22.8.6** |
 | Live app | https://soulofmico.github.io/venneysports/ |
-| Generated | Nov 29, 2026 · 4:08 AM CST |
+| Generated | Nov 29, 2026 · 4:24 AM CST |
 
 ## Releases (newest first)
+
+### v22.8.6 · Sun Nov 29, 2026 · 4:24 AM CST
+Community groups are now private, like group messaging, and have a host, moderators, and invites. Group posts live in the Firestore subcollection community_groups/{groupId}/posts, so only current members can read them, create them, or update likes and comments. The main Community feed query is unchanged and never includes group posts. Non-members see the group name, description, member list, and a Join button, but no posts; leaving a group hides its posts again. The group creator is the host. The host can invite, add a member by account ID, remove members, assign or remove moderators, and delete the group. Moderators can invite and remove regular members, but cannot delete the group, change the host, remove the host or another moderator, or assign moderators. Groups stay open for self-join and self-leave (the host cannot leave). Invites are stored in group_invites/{groupId_inviteeUid} and show up on the Groups view with a count; the invitee can accept (join and delete the invite) or decline. There is no public username directory, so invites and host adds use an account ID (Firebase UID), and you can also invite someone from their Community profile. Emails are never shown. Follow, the main feed, locked usernames, badges, and eight-tab navigation are unchanged. These features will not write in the cloud until the updated Firestore rules in docs/ACCOUNTS_SETUP.md are published in the Firebase console. Firebase web config unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. Tests: headless Chromium at 360, 390 and 1280 with a simulated Firestore adapter, The Odds API blocked (0 credits). The Firestore emulator was not run (it requires Java, which is not available on the build machine); rules were reviewed carefully so member-only list queries on the posts subcollection stay within the rules. New Groups, privacy, role, and invite checks 44/44. Existing locked-username 13/13, community 14/14, signup-notify 27/27, Community-tab and badge 24/24, nav-gap 30/30.
+
+Commit [`96bfcf2`](https://github.com/Soulofmico/venneysports/commit/96bfcf212eb939003b0f0f3ee3c0e59e939852f4) · _v22.8.6: private group posts, host and moderators, and invites_
 
 ### v22.8.5 · Sun Nov 29, 2026 · 4:08 AM CST
 Community now has Groups and Follow. Signed-in users can create a group (name up to 40 characters, description up to 200), join or leave, and post inside a group they have joined. Group posts are visible to signed-in users and stay off the main Community feed. Tapping a name or avatar opens a small profile with the display name, existing role badge, followers and following counts, and a Follow or Unfollow button (you cannot follow yourself). Groups are stored in Firestore community_groups and follows in follows/{followerUid_followedUid}; group posts reuse community_posts with an optional groupId. New documents store UIDs and display names only — no emails, phone numbers, or other personal information. The existing Community feed, locked username, role badges, and eight-tab navigation are unchanged. The Group bets page is separate and untouched. These features will not write in the cloud until the updated Firestore rules in docs/ACCOUNTS_SETUP.md are published in the Firebase console; the app shows a short message if a write is denied for that reason. Firebase web config unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. Tests: headless Chromium at 360, 390 and 1280 with a simulated Firestore adapter, The Odds API blocked (0 credits). New Groups and Follow checks 31/31. Existing community 14/14, signup-notify 27/27, Community-tab and badge 24/24, nav-gap 30/30.
@@ -322,6 +327,8 @@ These builds were made on Day 1 before the repository existed. Times are the sav
 | 71 | Sun Nov 29, 2026 · 3:42 AM CST | [`e279641`](https://github.com/Soulofmico/venneysports/commit/e279641923f6d53be5aac89f92903cf364465f1c) | v22.8.4: turn on new-account email alerts with the public Web3Forms key |
 | 72 | Sun Nov 29, 2026 · 3:42 AM CST | [`25d8bab`](https://github.com/Soulofmico/venneysports/commit/25d8bab1520522301bb6084a243b7704badfd2e6) | changelog: v22.8.4 public Web3Forms key configured for signup alerts |
 | 73 | Sun Nov 29, 2026 · 4:08 AM CST | [`2ce5088`](https://github.com/Soulofmico/venneysports/commit/2ce5088dab259946deedc674f58b7b270d439ef4) | v22.8.5: add Community groups and follow |
+| 74 | Sun Nov 29, 2026 · 4:08 AM CST | [`7238257`](https://github.com/Soulofmico/venneysports/commit/723825720593fe2533169757eeca3d0f9ea3f734) | changelog: v22.8.5 Community groups and follow |
+| 75 | Sun Nov 29, 2026 · 4:24 AM CST | [`96bfcf2`](https://github.com/Soulofmico/venneysports/commit/96bfcf212eb939003b0f0f3ee3c0e59e939852f4) | v22.8.6: private group posts, host and moderators, and invites |
 
 ---
-Source: GitHub API commit list for `main`, fetched Nov 29, 2026 4:08 AM CST. Each SHA links to the commit on GitHub.
+Source: GitHub API commit list for `main`, fetched Nov 29, 2026 4:24 AM CST. Each SHA links to the commit on GitHub.
