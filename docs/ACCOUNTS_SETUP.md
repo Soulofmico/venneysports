@@ -76,7 +76,7 @@ Accounts switch on only when `apiKey`, `authDomain`, `projectId` and `appId` are
 
 ## 7. Before you announce accounts (important)
 - **Update the Privacy Policy and Terms of Service in the app.** Right now they say data stays on the device. With accounts on, a signed-in user's bets and settings are also stored in your Firebase project. Say what is stored, that it's used only for sync, and that users can delete it from Account → "Delete account and cloud data".
-- Optional: in **Authentication → Templates**, customize the password-reset email (sender name, wording).
+- Optional: in **Authentication → Templates**, customize the **Email address verification** and **Password reset** emails (sender name, wording). Since v22.6.4 the app sends the verification email automatically after an email/password sign-up. Google accounts don't need one.
 - Optional: in **Authentication → Settings → User actions**, keep "Enable create (sign-up)" and "Enable delete" on.
 
 ## 8. Test it live
@@ -87,6 +87,12 @@ Accounts switch on only when `apiKey`, `authDomain`, `projectId` and `appId` are
 5. In the Firebase console, open **Firestore → users**. You should see one document per account.
 
 ---
+
+## Email verification (v22.6.4)
+- Right after creating an account with email and password, the app asks Firebase to send a verification email and says "We sent a verification email. Check your inbox and spam."
+- Account screen: **Resend verification email** (once every 60 seconds; Firebase's own too-many-requests limit is shown in plain words) and **I've verified**, which reloads the account and shows "Email verified".
+- Verification does **not** block using the app or cloud sync yet. Firestore rules don't require it.
+- If emails don't arrive: check spam, check **Authentication → Templates → Email address verification** is enabled, and check **Authentication → Users** to confirm the account exists. Firebase's default sender is `noreply@<project>.firebaseapp.com`.
 
 ## What syncs
 - Bets (including parlay legs and bets added from the slip reader)
