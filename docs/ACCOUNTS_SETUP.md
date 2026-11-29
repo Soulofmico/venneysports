@@ -44,6 +44,13 @@ service cloud.firestore {
         allow read, write: if request.auth != null && request.auth.uid == uid;
       }
     }
+    // Official role badges (v22.7). Public read; writes only from the Firebase console (or later, an Admin SDK).
+    // Document shape: config/roles = { uids: { "<firebaseUid>": { role: "owner"|"vp"|"admin"|"staff"|"founder"|"tester", testerNum?: 1 } } }
+    // Use Firebase UIDs only. Never store emails, phone numbers, or addresses in this document.
+    match /config/roles {
+      allow read: if true;
+      allow write: if false;
+    }
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;
@@ -53,6 +60,26 @@ service cloud.firestore {
 ```
 
 Each account's data lives in one document, `users/{uid}`. No one can read anyone else's.
+
+Role badges (CEO / Owner, VP, Admin, Staff, Founding Tester, numbered Tester) are assigned in a separate document, `config/roles`, keyed by Firebase UID. The app never looks up roles by email, and it never ships personal emails in the client. Until you publish the updated rules above and add UIDs to `config/roles`, badges can still be previewed locally for testing, but they will not appear on a live account.
+
+### Assigning badges (after an account exists)
+1. In **Authentication → Users**, copy the Firebase UID of the account (not the email).
+2. In **Firestore**, create or edit the document `config/roles` with a map like:
+
+```
+{
+  "uids": {
+    "THE_OWNER_UID": { "role": "owner" },
+    "THE_VP_UID": { "role": "vp" },
+    "A_TESTER_UID": { "role": "tester", "testerNum": 2 }
+  }
+}
+```
+
+3. Allowed `role` values: `owner`, `vp`, `admin`, `staff`, `founder`, `tester`. For `tester`, set `testerNum` to the tester number (1, 2, …).
+4. The CEO / Owner role also unlocks complimentary Veteran-tier access when the paywall is turned on. That privilege stays with the owner UID only. VP, Admin, Staff, Founding Tester and numbered Tester do not receive owner privileges.
+5. The VP badge cannot show on a real account until that person has signed up and you have added their UID as `role: "vp"`.
 
 ## 6. Paste the config into the app
 
