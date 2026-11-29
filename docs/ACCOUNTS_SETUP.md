@@ -108,8 +108,21 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
-      match /{document=**} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+      // Personal ROI log (v22.8.7). Own-only read/write/delete. Validated fields and sizes. No one else can read or delete these bets.
+      match /roi_bets/{betId} {
+        allow read: if isSignedIn() && request.auth.uid == uid;
+        allow create, update: if isSignedIn() && request.auth.uid == uid
+          && request.resource.data.id == betId
+          && request.resource.data.keys().hasOnly(['id', 'sport', 'pick', 'stake', 'odds', 'result', 'date', 'createdAt', 'updatedAt'])
+          && request.resource.data.sport is string && request.resource.data.sport.size() <= 40
+          && request.resource.data.pick is string && request.resource.data.pick.size() <= 200
+          && request.resource.data.stake is number && request.resource.data.stake >= 0 && request.resource.data.stake <= 1000000
+          && request.resource.data.odds is number
+          && request.resource.data.result in ['win', 'loss', 'push', 'pending']
+          && request.resource.data.date is string && request.resource.data.date.size() <= 16
+          && request.resource.data.createdAt is number
+          && request.resource.data.updatedAt is number;
+        allow delete: if isSignedIn() && request.auth.uid == uid;
       }
     }
     // Official role badges (v22.7). Public read; writes only from the Firebase console (or later, an Admin SDK).
@@ -251,6 +264,17 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if request.auth != null && request.auth.uid == resource.data.followerUid;
     }
+    // Public username directory (v22.8.7). directory/{uid} = { uid, username, usernameLower }. Signed-in read. Create/update only by that uid. No deletes. No email, phone, badge, or other PII.
+    match /directory/{uid} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'usernameLower'])
+        && request.resource.data.username is string && request.resource.data.username.size() > 0 && request.resource.data.username.size() <= 40
+        && request.resource.data.usernameLower is string && request.resource.data.usernameLower.size() > 0 && request.resource.data.usernameLower.size() <= 40
+        && request.resource.data.usernameLower == request.resource.data.username.lower();
+      allow delete: if false;
+    }
     // Owner signup list (v22.8.2). Create-own only. The owner UID may read the list from a signed-in client; no client updates or deletes.
     // Document shape: signups/{uid} = { uid, username, email, createdAt, createdAtIso }.
     // The owner can also read and export this collection in the Firebase console (console access bypasses these rules).
@@ -275,17 +299,19 @@ service cloud.firestore {
 }
 ```
 
-Each account's data lives in one document, `users/{uid}`. No one can read anyone else's.
+Each account's data lives in one document, `users/{uid}`. No one can read anyone else's. A personal ROI log (sport, pick, stake, American odds, result, date) lives in the subcollection `users/{uid}/roi_bets/{betId}`. Only that signed-in user can read, create, update, or delete their own bets; fields and sizes are validated in the rules. The previous recursive `users/{uid}/{document=**}` wildcard was removed so those checks cannot be bypassed. There are no other user subcollections today.
+
+A signed-in username directory lives in `directory/{uid}` and stores only `{ uid, username, usernameLower }` — no email, phone, badge, or other personal information. Any signed-in user can read it (needed for a prefix search). A user can create or update only their own entry; deletes are denied. The app writes this when a username is set or locked, and it best-effort backfills the current user's own entry after a successful sign-in on this version. Accounts that have not signed in since v22.8.7 will not appear in invite search until they do. Role badges are still read from the already-public `config/roles` document, not stored on the directory doc.
 
 Community posts live in `community_posts` (the main Community feed only). Only signed-in users can read them. A signed-in user can create a post only with their own `authorUid`, can update only `likes` and `comments`, and can delete only their own posts. Main-feed posts must not include a `groupId`.
 
 Community groups live in `community_groups` (name up to 40 characters, description up to 200, host UID, member UIDs capped at 200, member count, and a `mods` list of moderator UIDs capped at 50). Only signed-in users can read the group document. A signed-in user can create a group as the host with themselves as the first member and no moderators. Groups stay open for self-join and self-leave (the host cannot leave and should delete the group instead). The host can add a member by account ID, remove members, assign or remove moderators, and delete the group. Moderators can remove regular members only — they cannot delete the group, change the host, remove the host or another moderator, or assign moderators. The host cannot be removed from the members list. Private group posts live in the subcollection `community_groups/{groupId}/posts`. Only current members can read those posts, create them, or update likes and comments; the author can delete their own post. Non-members cannot read group posts at all, including via a list query. Older v22.8.5 group posts that may exist on `community_posts` are ignored and are no longer created.
 
-Invites live in `group_invites/{groupId_inviteeUid}` (group id, group name, inviter UID, invitee UID, created time, and status `pending`). Only the host or a moderator of that group can create an invite, and only for someone who is not already a member. The invitee, the inviter, or the host can read or delete an invite; invites are not updated. The invitee accepts by adding themselves to the group (same as a join) and deleting the invite, or declines by deleting it. There is no public username or email directory; invites and host adds use an account ID (Firebase UID), and you can also invite someone from their Community profile. New group, invite, and follow documents store UIDs and display names only — no emails, phone numbers, or other personal information.
+Invites live in `group_invites/{groupId_inviteeUid}` (group id, group name, inviter UID, invitee UID, created time, and status `pending`). Only the host or a moderator of that group can create an invite, and only for someone who is not already a member. The invitee, the inviter, or the host can read or delete an invite; invites are not updated. The invitee accepts by adding themselves to the group (same as a join) and deleting the invite, or declines by deleting it. Hosts and moderators can search locked usernames in the Invite members panel (case-insensitive prefix, at least 2 characters, a short result list). Search uses `directory` only — it never opens `users/{uid}` (own-only) or `signups` (admin-only). You can still invite or add someone by account ID (Firebase UID), and you can also invite someone from their Community profile. New group, invite, follow, and directory documents store UIDs and display names only — no emails, phone numbers, or other personal information.
 
 Follows live in `follows/{followerUid_followedUid}` (follower UID, followed UID, created time). Only signed-in users can read them; you can create a follow only as yourself (no self-follow) and delete only your own follow.
 
-**You must publish these updated rules in the Firebase console** (Firestore → Rules → Publish) before shared Community, private group posts, invites, follows, and the signup list work on the live site. Until then, main-feed posts stay on each device, and group, invite, or follow writes are denied (the app shows a short message that the rules need to be published).
+**You must publish these updated rules in the Firebase console** (Firestore → Rules → Publish) before shared Community, private group posts, invites, username search, the personal ROI log, follows, and the signup list work in the cloud. Publish this block once — it includes both the v22.8.7 `directory` and `users/{uid}/roi_bets` rules and the earlier group, invite, follow, and signup rules. Until you publish, main-feed posts stay on each device; group, invite, directory, and ROI cloud writes are denied (the app shows a short message, and the ROI tracker can still keep a clearly labeled local-only log on the device). Username search and cloud ROI storage will start working after this publish.
 
 New accounts also create a document in `signups` (username, email, signup time, and account id). Clients can only create their own document; they cannot update or delete the list. The owner account listed in the rules may read the list when signed in. You can also view and export the list in the Firebase console (see “New-account list and email alert” below).
 
