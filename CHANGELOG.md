@@ -6,16 +6,26 @@ Every date below comes from the real GitHub commit history of [`Soulofmico/venne
 
 | | |
 |---|---|
-| Total commits | **42** |
-| Releases on GitHub | **28** (v8 to v22.6.3) |
+| Total commits | **46** |
+| Releases on GitHub | **30** (v8 to v22.6.6) |
 | Day 1 (first commit) | Tue Nov 24, 2026 · 2:16 PM CST ([`093fa9e`](https://github.com/Soulofmico/venneysports/commit/093fa9eb2b436901709369f3f009afd4b4e8aabb)) |
-| Latest release | Sat Nov 28, 2026 · 11:56 PM CST ([`762d67d`](https://github.com/Soulofmico/venneysports/commit/762d67d013506c14aa46ea6657bef3dcf4d43e7d)) |
-| Active days | 5 (Nov 24, Nov 25, Nov 26, Nov 27, Nov 28) |
-| Current live version | **v22.6.3** |
+| Latest release | Sun Nov 29, 2026 · 12:37 AM CST ([`a5f0684`](https://github.com/Soulofmico/venneysports/commit/a5f0684de02ca340d6b479b6b97ee2313b2551d3)) |
+| Active days | 6 (Nov 24, Nov 25, Nov 26, Nov 27, Nov 28, Nov 29) |
+| Current live version | **v22.6.6** |
 | Live app | https://soulofmico.github.io/venneysports/ |
-| Generated | Nov 28, 2026 · 11:56 PM CST |
+| Generated | Nov 29, 2026 · 12:38 AM CST |
 
 ## Releases (newest first)
+
+### v22.6.6 · Sun Nov 29, 2026 · 12:37 AM CST
+Fix: uploading a real FanDuel parlay screenshot flagged matchup, stake, sportsbook and result as missing even though all four were visible. Root cause (confirmed on the user's slip with real Tesseract): OCR already read the text after the existing dark-background invert, but the parser could not use it. Stake and payout sit above their labels ($45.22 above TOTAL WAGER, $147.81 above TOTAL PAYOUT), not after words like Wager or Stake. College teams are stacked on separate lines with score columns (Oregon State / Fresno State, Sacramento State / Hawaii) and are not in the NBA/NFL list, and there is no vs or @ between them. The FanDuel name never appears as text (logo only), only a REWARDS 180 PTS PENDING badge. Result words are LIVE and PTS PENDING, not a Status: Pending line. The ticket odds +226 sit on the 2 leg parlay header, but the parser took the last leg odds (-130). Now the parser reads value-above-label amounts (including split lines), pairs stacked team names after stripping scores and LIVE/down-and-distance text, treats 2-leg parlays and Over/Under legs correctly, uses the parlay header odds, infers FanDuel from the Rewards / PTS PENDING badge and TOTAL WAGER / TOTAL PAYOUT layout (still a guess you can change), and sets Pending from LIVE or PTS PENDING. College football cues (4th, 1st & 10, RZ) set sport/league to NCAAF instead of leaving the form on NBA. Images under 800px are upscaled; dark slips are still inverted. If the first reading misses key fields, a second Tesseract pass (sparse text) is tried and the better parse is kept. The screenshot is still read on the phone and never stored; you still review and tap Save Bet. Firebase config unchanged. Tests: real Tesseract on the user's FanDuel slip (all four fields plus +226, $45.22, $147.81, both matchups, Pending, NCAAF) and on 14 other dark/light slips (DraftKings, FanDuel, BetMGM, Caesars, ESPN BET, Fanatics, bet365, including labeled fixtures, a 3-leg parlay, a tennis match, and college parlays at 2x and 3x). Field hit rate on that 15-slip set went from 66/82 (80%) before the fix to 82/82 (100%) after. Form fill checked in Chrome at 390x844 and 1280x800 with The Odds API blocked (0 credits). Limitation: a book shown only as a logo still cannot be read as text; FanDuel is inferred from layout cues and should be reviewed. This build also includes the in-source live-odds labeling work described under v22.6.5, which had not yet shipped as its own release.
+
+Commit [`a5f0684`](https://github.com/Soulofmico/venneysports/commit/a5f0684de02ca340d6b479b6b97ee2313b2551d3) · _v22.6.6: bet-slip reader fills FanDuel-style stakes, stacked college matchups, logo-only books, and live/pending results_
+
+### v22.6.4 · Sun Nov 29, 2026 · 12:20 AM CST
+Email verification. A new sign-up got no confirmation email because the app never asked Firebase to send one (only password-reset emails existed). Now, right after an email/password account is created, the app sends the Firebase verification email and says "We sent a verification email. Check your inbox and spam." The Account screen shows Email not verified yet with Resend verification email (limited to once every 60 seconds, with a countdown; Firebase too-many-requests is explained in plain words) and I've verified, which reloads the account and shows Email verified. Google sign-ins skip this. Verification does not block app use or cloud sync. Tested with simulated Firebase in Chrome and Safari engines at phone and laptop sizes. 21+ age gate: all existing text kept, with one new bold line added under the heading, exactly: "VenneySports is not a sports betting app. It is a tracking app: you can't place bets here." The gate scrolls on short screens (tested down to 320x420) and its buttons stay clickable.
+
+Commit [`379c618`](https://github.com/Soulofmico/venneysports/commit/379c61897b7edc9d9196f92df3fdce97b6531fdc) · _v22.6.4: email verification after sign-up (Resend with 60s limit, I've verified refresh) + 21+ gate line: not a sports betting app, a tracking app_
 
 ### v22.6.3 · Sat Nov 28, 2026 · 11:56 PM CST
 Fix: buttons on the Create account / Sign in sheet could stop responding. Root cause: the sheet kept one shared busy flag while a sign-in attempt was running. If an attempt never finished (for example a Google sign-in window that was closed or lost, or a stalled connection), the flag stayed on, so Create account and Continue with Google stayed disabled even after ticking the 21+ box, and Sign in did nothing, until the app was reloaded. Now every attempt has a time limit (30 seconds for email, 60 seconds for Google), opening the sheet or switching tabs always starts with working buttons, a late answer from an old attempt is ignored, and the button reads Working… or Waiting for Google… while it waits, then shows a plain message if it times out. Firebase settings unchanged. New tests click and type in every sign-up field and press every button from five entry points in Chrome and Safari engines, at phone and laptop sizes, with Firebase simulated, blocked and slow.
@@ -231,6 +241,10 @@ These builds were made on Day 1 before the repository existed. Times are the sav
 | 40 | Sat Nov 28, 2026 · 10:49 PM CST | [`abb9d3b`](https://github.com/Soulofmico/venneysports/commit/abb9d3ba2b1c2a3946f3ec197378c735b8698644) | changelog: v22.6.1 and v22.6.2 |
 | 41 | Sat Nov 28, 2026 · 10:50 PM CST | [`29d21e6`](https://github.com/Soulofmico/venneysports/commit/29d21e63d322f5b8e72feaf182e723afaafe6f5f) | changelog: document Nov 28 Firebase setup session under v22.6.2 |
 | 42 | Sat Nov 28, 2026 · 11:56 PM CST | [`762d67d`](https://github.com/Soulofmico/venneysports/commit/762d67d013506c14aa46ea6657bef3dcf4d43e7d) | v22.6.3: fix sign-up/sign-in sheet buttons getting stuck disabled after an unfinished sign-in attempt (time limits, reset on open/tab switch) |
+| 43 | Sat Nov 28, 2026 · 11:56 PM CST | [`2bb54f1`](https://github.com/Soulofmico/venneysports/commit/2bb54f190fc66445f08741ee118d208e7a4bac68) | changelog: v22.6.3 sign-up sheet fix (root cause and fix) |
+| 44 | Sun Nov 29, 2026 · 12:20 AM CST | [`379c618`](https://github.com/Soulofmico/venneysports/commit/379c61897b7edc9d9196f92df3fdce97b6531fdc) | v22.6.4: email verification after sign-up (Resend with 60s limit, I've verified refresh) + 21+ gate line: not a sports betting app, a tracking app |
+| 45 | Sun Nov 29, 2026 · 12:20 AM CST | [`184f39d`](https://github.com/Soulofmico/venneysports/commit/184f39d93f1498fdb9f4c6b33648017c2555d994) | docs: email verification setup (v22.6.4) |
+| 46 | Sun Nov 29, 2026 · 12:37 AM CST | [`a5f0684`](https://github.com/Soulofmico/venneysports/commit/a5f0684de02ca340d6b479b6b97ee2313b2551d3) | v22.6.6: bet-slip reader fills FanDuel-style stakes, stacked college matchups, logo-only books, and live/pending results |
 
 ---
-Source: GitHub API commit list for `main`, fetched Nov 28, 2026 11:56 PM CST. Each SHA links to the commit on GitHub.
+Source: GitHub API commit list for `main`, fetched Nov 29, 2026 12:38 AM CST. Each SHA links to the commit on GitHub.
