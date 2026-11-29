@@ -216,18 +216,20 @@ Accounts created before this release are not backfilled. Only new sign-ups from 
 
 Signup emails are stored only in this Firestore collection (and, if you turn email alerts on, in the alert message). They are never written to the public GitHub repository or to the GitHub Pages site files.
 
-### Email alert (optional, free — off until you add a key)
+### Email alert (v22.8.4: public Web3Forms key configured)
 
 Email uses [Web3Forms](https://web3forms.com) on the free plan (250 submissions per month, no billing, no credit card). The access key is public by design: it is an alias for your inbox, not a secret API key, and it is safe to ship in client-side code. The recipient is bound to the key in the Web3Forms dashboard, so the inbox address is not stored in the app.
 
-To turn email on:
+A public Web3Forms access key is now configured in the app, so new-account email alerts are on (free plan, 250 submissions per month, no billing). The access key is public by design: it is an alias for the operations inbox, not a secret API key. The recipient is bound to the key in the Web3Forms dashboard, so the inbox address is not stored in the app. Each alert is titled "New VenneySports signup" and says a new person signed up for the VenneySports app, with the username, email, and signup time in US Central Time.
+
+If the key ever needs to be replaced:
 
 1. Go to https://web3forms.com and create a form using the VenneySports operations Gmail inbox (the same inbox used for owner alerts). Do not use a tester inbox or a personal inbox.
 2. Confirm the email Web3Forms sends to that inbox, then copy the access key.
 3. Paste the key into `src/auth_config.js` as `window.VS_SIGNUP_NOTIFY.accessKey` (or ask the bot to paste it and rebuild). Rebuild and deploy the app.
 4. Optional check: create a throwaway account, then look in the operations inbox (and spam) for a message titled "VenneySports new signup" with the username, email, and signup time.
 
-Until the key is set, the Firestore list still works (after you publish the rules) and no alert email is sent. Google Cloud Functions and the Trigger Email extension are not used; those would require the Blaze (billing) plan.
+The Firestore list still requires the updated rules in section 5 to be published; until then, signup writes to `signups` are denied and the list stays empty, but sign-up itself and the email alert still succeed. Google Cloud Functions and the Trigger Email extension are not used; those would require the Blaze (billing) plan.
 
 Web3Forms can be abused the same way a published email address can (someone who sees the key can send mail to that inbox). The free plan includes spam protection. Restricting the key to this site's domain is a paid feature and is not used.
 
