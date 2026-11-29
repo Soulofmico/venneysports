@@ -1,0 +1,104 @@
+# VenneySports Accounts Setup (Firebase)
+
+VenneySports v22.6 ships with cloud accounts **built but switched off**. Until you finish the steps below, the app shows "Accounts are almost ready" and keeps everything on the device, just like before. Nothing breaks and nobody loses data.
+
+Plan on about 15 minutes. Firebase's free Spark plan is enough.
+
+---
+
+## 1. Create the Firebase project
+1. Go to https://console.firebase.google.com and click **Add project**.
+2. Name it, for example `venneysports`. Google Analytics is optional; you can leave it off.
+3. Open the new project, click the **Web** icon (`</>`) under "Get started by adding Firebase to your app", and register a web app called `VenneySports`. You do **not** need Firebase Hosting, because the site stays on GitHub Pages.
+4. Firebase now shows a `firebaseConfig` block. Keep that tab open; you'll need it in step 6.
+
+## 2. Turn on sign-in methods
+Go to **Build → Authentication → Get started → Sign-in method**:
+1. **Email/Password**: Enable it and save. Leave "Email link" off.
+2. **Google**: Enable it, pick a **project support email** from the dropdown, and save.
+   - The support email lives only in the Firebase console. It is never added to the app's code or UI.
+
+## 3. Authorize the site's domain
+Go to **Authentication → Settings → Authorized domains → Add domain** and add:
+```
+soulofmico.github.io
+```
+(`localhost` and `<project>.firebaseapp.com` are already listed by default.) Without this, Google sign-in fails with an "unauthorized domain" message.
+
+## 4. Create the Firestore database
+Go to **Build → Firestore Database → Create database**:
+- Choose a location near your users (for example `nam5 (us-central)`). This can't be changed later.
+- Start in **production mode**.
+
+## 5. Paste the security rules
+In **Firestore Database → Rules**, replace everything with the rules below and click **Publish**:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each signed-in user can read and write ONLY their own document.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      match /{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+```
+
+Each account's data lives in one document, `users/{uid}`. No one can read anyone else's.
+
+## 6. Paste the config into the app
+Open `src/auth_config.js` and fill in the values from step 1:
+
+```js
+const VS_AUTH_CONFIG = {
+  apiKey: 'AIza...',
+  authDomain: 'your-project.firebaseapp.com',
+  projectId: 'your-project',
+  appId: '1:1234567890:web:abc123',
+  storageBucket: 'your-project.appspot.com',   // optional
+  messagingSenderId: '1234567890'              // optional
+};
+```
+
+Accounts switch on only when `apiKey`, `authDomain`, `projectId` and `appId` are all filled in. Then rebuild and redeploy (`python3 build.py` and the usual deploy). You can also just send the config block to the bot and ask it to wire it in.
+
+> **Is it safe to publish this config?** Yes. A Firebase *web* config is public by design: it only identifies the project. Security comes from the Firestore rules in step 5 and the authorized domains in step 3. Never put a **service-account key** or any admin secret in the app.
+
+## 7. Before you announce accounts (important)
+- **Update the Privacy Policy and Terms of Service in the app.** Right now they say data stays on the device. With accounts on, a signed-in user's bets and settings are also stored in your Firebase project. Say what is stored, that it's used only for sync, and that users can delete it from Account → "Delete account and cloud data".
+- Optional: in **Authentication → Templates**, customize the password-reset email (sender name, wording).
+- Optional: in **Authentication → Settings → User actions**, keep "Enable create (sign-up)" and "Enable delete" on.
+
+## 8. Test it live
+1. Open https://soulofmico.github.io/venneysports/ on your phone, then ☰ → **Sign in / Create account**.
+2. Create an account with email, then sign out and sign back in.
+3. Try **Continue with Google**. On iPhone Safari, if the popup is blocked, the app falls back to a full-page redirect automatically.
+4. Open the app on a second device, sign in, and your bets should appear.
+5. In the Firebase console, open **Firestore → users**. You should see one document per account.
+
+---
+
+## What syncs
+- Bets (including parlay legs and bets added from the slip reader)
+- Starting bankroll, unit size, goal, bankroll ledger, risk limits, sportsbooks list
+- Watchlist, alert settings, profile (name, avatar, favorite teams), open bet slip, a few view preferences, groups and promos you saved
+
+## What stays on the device
+- Odds and trends caches, API quota counters, the notification feed
+- The 21+ age confirmation (asked on each device)
+- Older device-only profiles and their password hashes (never uploaded)
+- Bet slip screenshots (never stored or uploaded anywhere)
+
+## How sync works (short version)
+- Your phone stays the main copy, so the app works fully offline.
+- Changes upload about 1.5 seconds after you save. The status reads **Synced / Syncing… / Offline**.
+- On first sign-in, local bets and cloud bets are **merged**: matched by bet ID, with the newer edit winning. Nothing is thrown away. A one-time toast says "Synced X bets to your account".
+- **Sign out** keeps the data on the device. **Sign out and clear this device** removes it locally, while the cloud copy stays. **Delete account** removes the cloud document and the login. Firebase may ask you to sign in again first, as a security step.
