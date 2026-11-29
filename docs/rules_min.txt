@@ -1,0 +1,368 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() { return request.auth != null; }
+    function groupExists(gid) { return exists(/databases/$(database)/documents/community_groups/$(gid)); }
+    function groupData(gid) { return get(/databases/$(database)/documents/community_groups/$(gid)).data; }
+    function isMemberOf(gid) {
+      return isSignedIn() && groupExists(gid) && groupData(gid).members.hasAny([request.auth.uid]);
+    }
+    function hasModsField() {
+      return resource.data.keys().hasAny(['mods']) && resource.data.mods is list;
+    }
+    function isHost() { return isSignedIn() && request.auth.uid == resource.data.ownerUid; }
+    function isMod() { return isSignedIn() && hasModsField() && resource.data.mods.hasAny([request.auth.uid]); }
+    function modsUnchanged() {
+      return (hasModsField() && request.resource.data.mods == resource.data.mods)
+        || (!hasModsField() && request.resource.data.mods.size() == 0);
+    }
+    function modsAreValid() {
+      return request.resource.data.mods is list
+        && request.resource.data.mods.size() <= 50
+        && !request.resource.data.mods.hasAny([resource.data.ownerUid])
+        && request.resource.data.members.hasAll(request.resource.data.mods);
+    }
+    function selfJoin() {
+      return request.resource.data.members.hasAll(resource.data.members)
+        && request.resource.data.members.size() == resource.data.members.size() + 1
+        && request.resource.data.members.hasAny([request.auth.uid])
+        && !resource.data.members.hasAny([request.auth.uid])
+        && modsUnchanged();
+    }
+    function selfLeave() {
+      return request.auth.uid != resource.data.ownerUid
+        && resource.data.members.hasAll(request.resource.data.members)
+        && request.resource.data.members.size() == resource.data.members.size() - 1
+        && resource.data.members.hasAny([request.auth.uid])
+        && !request.resource.data.members.hasAny([request.auth.uid])
+        && !request.resource.data.mods.hasAny([request.auth.uid])
+        && (
+          (!hasModsField() && request.resource.data.mods.size() == 0)
+          || (hasModsField() && !resource.data.mods.hasAny([request.auth.uid]) && request.resource.data.mods == resource.data.mods)
+          || (hasModsField() && resource.data.mods.hasAny([request.auth.uid]) && resource.data.mods.hasAll(request.resource.data.mods) && request.resource.data.mods.size() == resource.data.mods.size() - 1)
+        );
+    }
+    function hostAdd() {
+      return isHost()
+        && request.resource.data.members.hasAll(resource.data.members)
+        && request.resource.data.members.size() == resource.data.members.size() + 1
+        && modsUnchanged();
+    }
+    function hostKick() {
+      return isHost()
+        && resource.data.members.hasAll(request.resource.data.members)
+        && request.resource.data.members.size() == resource.data.members.size() - 1
+        && (
+          (!hasModsField() && request.resource.data.mods.size() == 0)
+          || (hasModsField() && resource.data.mods.hasAll(request.resource.data.mods) && request.resource.data.mods.size() >= resource.data.mods.size() - 1)
+        );
+    }
+    function modKick() {
+      return isMod() && !isHost()
+        && resource.data.members.hasAll(request.resource.data.members)
+        && request.resource.data.members.size() == resource.data.members.size() - 1
+        && modsUnchanged();
+    }
+    function hostChangeMods() {
+      return isHost()
+        && request.resource.data.members == resource.data.members
+        && request.resource.data.memberCount == resource.data.memberCount;
+    }
+
+    function rolesMap() {
+      return exists(/databases/$(database)/documents/config/roles)
+        && get(/databases/$(database)/documents/config/roles).data.keys().hasAny(['uids'])
+        ? get(/databases/$(database)/documents/config/roles).data.uids
+        : {};
+    }
+    function roleOf(uid) {
+      return rolesMap() is map
+        && rolesMap().keys().hasAny([uid])
+        && rolesMap()[uid] is map
+        && rolesMap()[uid].keys().hasAny(['role'])
+        ? rolesMap()[uid].role
+        : '';
+    }
+    function roleRank(role) {
+      return role == 'owner' ? 5
+        : role == 'vp' ? 4
+        : role == 'admin' ? 3
+        : role == 'staff' ? 2
+        : 0;
+    }
+    function myRole() { return isSignedIn() ? roleOf(request.auth.uid) : ''; }
+    function myRank() { return roleRank(myRole()); }
+    function isStaffPlus() { return isSignedIn() && myRank() >= 2; }
+    function isAdminPlus() { return isSignedIn() && myRank() >= 3; }
+    function isVpPlus() { return isSignedIn() && myRank() >= 4; }
+    function canSanctionTarget(uid) {
+      return isSignedIn() && request.auth.uid != uid && myRank() >= 2 && myRank() > roleRank(roleOf(uid));
+    }
+
+    function staffGroupMonitorOn() { return true; }
+    function isStaffGroupMonitor() { return staffGroupMonitorOn() && isStaffPlus(); }
+    function hasActiveSanction(uid) {
+      return exists(/databases/$(database)/documents/moderation/$(uid))
+        && (
+          get(/databases/$(database)/documents/moderation/$(uid)).data.type == 'ban'
+          || (
+            get(/databases/$(database)/documents/moderation/$(uid)).data.keys().hasAny(['until'])
+            && get(/databases/$(database)/documents/moderation/$(uid)).data.until is number
+            && get(/databases/$(database)/documents/moderation/$(uid)).data.until > request.time.toMillis()
+          )
+        );
+    }
+    function isPosterSanctioned() {
+      return isSignedIn() && hasActiveSanction(request.auth.uid);
+    }
+    function sanctionDurationOk() {
+      let d = request.resource.data;
+      let now = request.time.toMillis();
+      let slack = 120000;
+      let hour = 3600000;
+      let day = 86400000;
+      return (d.type == 'ban' && isVpPlus() && d.until == null)
+        || (d.type == 'mute' && isStaffPlus() && d.until is number && d.until > now && d.until <= now + day + slack)
+        || (d.type == 'suspend' && isAdminPlus() && d.until is number && d.until >= now + hour - slack && d.until <= now + (30 * day) + slack);
+    }
+    function validSanctionDoc() {
+      return request.resource.data.keys().hasOnly(['type', 'until', 'reason', 'byUid', 'byRole', 'at'])
+        && request.resource.data.type in ['mute', 'suspend', 'ban']
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.byUid == request.auth.uid
+        && request.resource.data.byRole == myRole()
+        && request.resource.data.byRole in ['staff', 'admin', 'vp', 'owner']
+        && request.resource.data.at is number
+        && (
+          (request.resource.data.type == 'ban' && request.resource.data.until == null)
+          || (request.resource.data.type != 'ban' && request.resource.data.until is number)
+        )
+        && sanctionDurationOk();
+    }
+    function canLiftType(type) {
+      return (type == 'ban' && isVpPlus())
+        || (type == 'suspend' && isAdminPlus())
+        || (type == 'mute' && isStaffPlus());
+    }
+
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /roi_bets/{betId} {
+        allow read: if isSignedIn() && request.auth.uid == uid;
+        allow create, update: if isSignedIn() && request.auth.uid == uid
+          && request.resource.data.id == betId
+          && request.resource.data.keys().hasOnly(['id', 'sport', 'pick', 'stake', 'odds', 'result', 'date', 'createdAt', 'updatedAt'])
+          && request.resource.data.sport is string && request.resource.data.sport.size() <= 40
+          && request.resource.data.pick is string && request.resource.data.pick.size() <= 200
+          && request.resource.data.stake is number && request.resource.data.stake >= 0 && request.resource.data.stake <= 1000000
+          && request.resource.data.odds is number
+          && request.resource.data.result in ['win', 'loss', 'push', 'pending']
+          && request.resource.data.date is string && request.resource.data.date.size() <= 16
+          && request.resource.data.createdAt is number
+          && request.resource.data.updatedAt is number;
+        allow delete: if isSignedIn() && request.auth.uid == uid;
+      }
+    }
+
+    match /config/roles {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /community_posts/{postId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && !isPosterSanctioned()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.id == postId
+        && request.resource.data.keys().hasAll(['id', 'name', 'text', 'sport', 'bet', 'at', 'authorUid', 'likes', 'comments'])
+        && request.resource.data.keys().hasOnly(['id', 'name', 'text', 'sport', 'bet', 'at', 'authorUid', 'likes', 'comments'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.text is string && request.resource.data.text.size() <= 2000
+        && request.resource.data.sport is string && request.resource.data.sport.size() <= 40
+        && request.resource.data.authorUid is string && request.resource.data.authorUid.size() > 0 && request.resource.data.authorUid.size() <= 128
+        && request.resource.data.at is number
+        && request.resource.data.likes is list && request.resource.data.likes.size() <= 500
+        && request.resource.data.comments is list && request.resource.data.comments.size() <= 200;
+      allow update: if isSignedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'comments'])
+        && request.resource.data.likes is list && request.resource.data.likes.size() <= 500
+        && request.resource.data.comments is list && request.resource.data.comments.size() <= 200;
+      allow delete: if isSignedIn() && request.auth.uid == resource.data.authorUid;
+    }
+
+    match /community_groups/{groupId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.id == groupId
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['id', 'name', 'description', 'ownerUid', 'createdAt', 'members', 'memberCount', 'mods'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.description is string && request.resource.data.description.size() <= 200
+        && request.resource.data.ownerUid is string && request.resource.data.ownerUid.size() > 0 && request.resource.data.ownerUid.size() <= 128
+        && request.resource.data.createdAt is number
+        && request.resource.data.members is list
+        && request.resource.data.members.size() == 1
+        && request.resource.data.members[0] == request.auth.uid
+        && request.resource.data.memberCount == 1
+        && request.resource.data.mods is list
+        && request.resource.data.mods.size() == 0;
+      allow update: if isSignedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount', 'mods'])
+        && request.resource.data.members is list
+        && request.resource.data.members.size() <= 200
+        && request.resource.data.memberCount is number
+        && request.resource.data.memberCount == request.resource.data.members.size()
+        && request.resource.data.members.hasAny([resource.data.ownerUid])
+        && modsAreValid()
+        && (selfJoin() || selfLeave() || hostAdd() || hostKick() || modKick() || hostChangeMods());
+      allow delete: if isSignedIn() && request.auth.uid == resource.data.ownerUid;
+
+      match /posts/{postId} {
+        allow read: if isMemberOf(groupId) || isStaffGroupMonitor();
+        allow create: if isMemberOf(groupId)
+          && !isPosterSanctioned()
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.id == postId
+          && request.resource.data.groupId == groupId
+          && request.resource.data.keys().hasAll(['id', 'name', 'text', 'sport', 'bet', 'at', 'authorUid', 'likes', 'comments', 'groupId'])
+          && request.resource.data.keys().hasOnly(['id', 'name', 'text', 'sport', 'bet', 'at', 'authorUid', 'likes', 'comments', 'groupId'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.text is string && request.resource.data.text.size() <= 2000
+          && request.resource.data.sport is string && request.resource.data.sport.size() <= 40
+          && request.resource.data.authorUid is string && request.resource.data.authorUid.size() > 0 && request.resource.data.authorUid.size() <= 128
+          && request.resource.data.at is number
+          && request.resource.data.likes is list && request.resource.data.likes.size() <= 500
+          && request.resource.data.comments is list && request.resource.data.comments.size() <= 200
+          && request.resource.data.groupId is string && request.resource.data.groupId.size() > 0 && request.resource.data.groupId.size() <= 128;
+        allow update: if isMemberOf(groupId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'comments'])
+          && request.resource.data.likes is list && request.resource.data.likes.size() <= 500
+          && request.resource.data.comments is list && request.resource.data.comments.size() <= 200;
+        allow delete: if isSignedIn() && request.auth.uid == resource.data.authorUid;
+      }
+    }
+
+    match /group_invites/{inviteId} {
+      allow read: if isSignedIn()
+        && (
+          request.auth.uid == resource.data.inviteeUid
+          || request.auth.uid == resource.data.inviterUid
+          || (groupExists(resource.data.groupId) && groupData(resource.data.groupId).ownerUid == request.auth.uid)
+        );
+      allow create: if isSignedIn()
+        && request.resource.data.inviterUid == request.auth.uid
+        && request.resource.data.inviteeUid is string
+        && request.resource.data.inviteeUid.size() > 0
+        && request.resource.data.inviteeUid.size() <= 128
+        && request.resource.data.inviterUid != request.resource.data.inviteeUid
+        && request.resource.data.groupId is string
+        && request.resource.data.groupId.size() > 0
+        && request.resource.data.groupId.size() <= 128
+        && inviteId == request.resource.data.groupId + '_' + request.resource.data.inviteeUid
+        && request.resource.data.keys().hasOnly(['groupId', 'groupName', 'inviterUid', 'inviteeUid', 'createdAt', 'status'])
+        && request.resource.data.groupName is string && request.resource.data.groupName.size() <= 40
+        && request.resource.data.createdAt is number
+        && request.resource.data.status == 'pending'
+        && groupExists(request.resource.data.groupId)
+        && !groupData(request.resource.data.groupId).members.hasAny([request.resource.data.inviteeUid])
+        && (
+          groupData(request.resource.data.groupId).ownerUid == request.auth.uid
+          || (groupData(request.resource.data.groupId).keys().hasAny(['mods']) && groupData(request.resource.data.groupId).mods is list && groupData(request.resource.data.groupId).mods.hasAny([request.auth.uid]))
+        );
+      allow update: if false;
+      allow delete: if isSignedIn()
+        && (
+          request.auth.uid == resource.data.inviteeUid
+          || request.auth.uid == resource.data.inviterUid
+          || (groupExists(resource.data.groupId) && groupData(resource.data.groupId).ownerUid == request.auth.uid)
+        );
+    }
+
+    match /follows/{followId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.followerUid == request.auth.uid
+        && request.resource.data.followedUid is string
+        && request.resource.data.followedUid.size() > 0
+        && request.resource.data.followedUid.size() <= 128
+        && request.resource.data.followerUid != request.resource.data.followedUid
+        && followId == request.resource.data.followerUid + '_' + request.resource.data.followedUid
+        && request.resource.data.keys().hasOnly(['followerUid', 'followedUid', 'createdAt'])
+        && request.resource.data.createdAt is number;
+      allow update: if false;
+      allow delete: if request.auth != null && request.auth.uid == resource.data.followerUid;
+    }
+
+    match /directory/{uid} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'usernameLower'])
+        && request.resource.data.username is string && request.resource.data.username.size() > 0 && request.resource.data.username.size() <= 40
+        && request.resource.data.usernameLower is string && request.resource.data.usernameLower.size() > 0 && request.resource.data.usernameLower.size() <= 40
+        && request.resource.data.usernameLower == request.resource.data.username.lower();
+      allow delete: if false;
+    }
+
+    match /signups/{uid} {
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'email', 'createdAt', 'createdAtIso'])
+        && request.resource.data.uid is string && request.resource.data.uid.size() > 0 && request.resource.data.uid.size() <= 128
+        && request.resource.data.username is string && request.resource.data.username.size() <= 40
+        && request.resource.data.email is string && request.resource.data.email.size() <= 254
+        && request.resource.data.createdAt is number
+        && request.resource.data.createdAtIso is string && request.resource.data.createdAtIso.size() <= 40;
+      allow read: if request.auth != null && request.auth.uid == 'KrCbOnCzNjTBSHfkJGGBkHvmM9W2';
+      allow update, delete: if false;
+    }
+
+    match /moderation/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isStaffPlus());
+      allow create, update: if canSanctionTarget(uid) && validSanctionDoc();
+      allow delete: if isSignedIn()
+        && request.auth.uid != uid
+        && resource.data.type in ['mute', 'suspend', 'ban']
+        && canLiftType(resource.data.type)
+        && (resource.data.type == 'ban' || canSanctionTarget(uid));
+    }
+
+    match /mod_log/{logId} {
+      allow read: if isStaffPlus();
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['targetUid', 'action', 'type', 'until', 'reason', 'byUid', 'byRole', 'at'])
+        && request.resource.data.targetUid is string
+        && request.resource.data.targetUid.size() > 0
+        && request.resource.data.targetUid.size() <= 128
+        && request.resource.data.targetUid != request.auth.uid
+        && request.resource.data.action in ['sanction', 'lift']
+        && request.resource.data.type in ['mute', 'suspend', 'ban']
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.byUid == request.auth.uid
+        && request.resource.data.byRole == myRole()
+        && request.resource.data.byRole in ['staff', 'admin', 'vp', 'owner']
+        && request.resource.data.at is number
+        && (request.resource.data.until == null || request.resource.data.until is number)
+        && (
+          (request.resource.data.action == 'sanction'
+            && request.resource.data.reason.size() > 0
+            && canSanctionTarget(request.resource.data.targetUid)
+            && sanctionDurationOk())
+          || (request.resource.data.action == 'lift'
+            && canLiftType(request.resource.data.type)
+            && (request.resource.data.type == 'ban' || canSanctionTarget(request.resource.data.targetUid)))
+        );
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

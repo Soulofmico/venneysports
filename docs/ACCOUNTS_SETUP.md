@@ -104,6 +104,88 @@ service cloud.firestore {
         && request.resource.data.members == resource.data.members
         && request.resource.data.memberCount == resource.data.memberCount;
     }
+
+    // Official role helpers and the v22.8.11 moderation ladder. config/roles is unchanged (public read, no client writes).
+    // get() / exists() of the same document count once per request, so role lookups and the poster's
+    // moderation/{uid} check stay well under the 10-get limit (community create adds one; group-post create adds that plus the existing group membership get).
+    function rolesMap() {
+      return exists(/databases/$(database)/documents/config/roles)
+        && get(/databases/$(database)/documents/config/roles).data.keys().hasAny(['uids'])
+        ? get(/databases/$(database)/documents/config/roles).data.uids
+        : {};
+    }
+    function roleOf(uid) {
+      return rolesMap() is map
+        && rolesMap().keys().hasAny([uid])
+        && rolesMap()[uid] is map
+        && rolesMap()[uid].keys().hasAny(['role'])
+        ? rolesMap()[uid].role
+        : '';
+    }
+    function roleRank(role) {
+      return role == 'owner' ? 5
+        : role == 'vp' ? 4
+        : role == 'admin' ? 3
+        : role == 'staff' ? 2
+        : 0;
+    }
+    function myRole() { return isSignedIn() ? roleOf(request.auth.uid) : ''; }
+    function myRank() { return roleRank(myRole()); }
+    function isStaffPlus() { return isSignedIn() && myRank() >= 2; }
+    function isAdminPlus() { return isSignedIn() && myRank() >= 3; }
+    function isVpPlus() { return isSignedIn() && myRank() >= 4; }
+    function canSanctionTarget(uid) {
+      return isSignedIn() && request.auth.uid != uid && myRank() >= 2 && myRank() > roleRank(roleOf(uid));
+    }
+    // Single flag: set to false and republish these rules to cut off staff reads of private group posts.
+    // Also set VS_STAFF_GROUP_MONITOR to false in the app so the disclosure hides.
+    function staffGroupMonitorOn() { return true; }
+    function isStaffGroupMonitor() { return staffGroupMonitorOn() && isStaffPlus(); }
+    function hasActiveSanction(uid) {
+      return exists(/databases/$(database)/documents/moderation/$(uid))
+        && (
+          get(/databases/$(database)/documents/moderation/$(uid)).data.type == 'ban'
+          || (
+            get(/databases/$(database)/documents/moderation/$(uid)).data.keys().hasAny(['until'])
+            && get(/databases/$(database)/documents/moderation/$(uid)).data.until is number
+            && get(/databases/$(database)/documents/moderation/$(uid)).data.until > request.time.toMillis()
+          )
+        );
+    }
+    function isPosterSanctioned() {
+      return isSignedIn() && hasActiveSanction(request.auth.uid);
+    }
+    function sanctionDurationOk() {
+      let d = request.resource.data;
+      let now = request.time.toMillis();
+      let slack = 120000;
+      let hour = 3600000;
+      let day = 86400000;
+      return (d.type == 'ban' && isVpPlus() && d.until == null)
+        || (d.type == 'mute' && isStaffPlus() && d.until is number && d.until > now && d.until <= now + day + slack)
+        || (d.type == 'suspend' && isAdminPlus() && d.until is number && d.until >= now + hour - slack && d.until <= now + (30 * day) + slack);
+    }
+    function validSanctionDoc() {
+      return request.resource.data.keys().hasOnly(['type', 'until', 'reason', 'byUid', 'byRole', 'at'])
+        && request.resource.data.type in ['mute', 'suspend', 'ban']
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.byUid == request.auth.uid
+        && request.resource.data.byRole == myRole()
+        && request.resource.data.byRole in ['staff', 'admin', 'vp', 'owner']
+        && request.resource.data.at is number
+        && (
+          (request.resource.data.type == 'ban' && request.resource.data.until == null)
+          || (request.resource.data.type != 'ban' && request.resource.data.until is number)
+        )
+        && sanctionDurationOk();
+    }
+    function canLiftType(type) {
+      return (type == 'ban' && isVpPlus())
+        || (type == 'suspend' && isAdminPlus())
+        || (type == 'mute' && isStaffPlus());
+    }
     // Each signed-in user can read and write ONLY their own document.
 
     match /users/{uid} {
@@ -136,6 +218,7 @@ service cloud.firestore {
     match /community_posts/{postId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn()
+        && !isPosterSanctioned()
         && request.resource.data.authorUid == request.auth.uid
         && request.resource.data.id == postId
         && request.resource.data.keys().hasAll(['id', 'name', 'text', 'sport', 'bet', 'at', 'authorUid', 'likes', 'comments'])
@@ -187,10 +270,13 @@ service cloud.firestore {
         && modsAreValid()
         && (selfJoin() || selfLeave() || hostAdd() || hostKick() || modKick() || hostChangeMods());
       allow delete: if isSignedIn() && request.auth.uid == resource.data.ownerUid;
-      // Private group posts (v22.8.6). Members only can read, create, and update likes/comments. Author can delete. Querying this subcollection is allowed in full for a member and denied in full for a non-member.
+      // Private group posts (v22.8.6, staff monitor in v22.8.11). Members can read, create, and update likes/comments. Author can delete.
+      // When staffGroupMonitorOn() is true, staff/admin/VP/owner may also read (including queries) to monitor conduct. Flip that flag and republish to cut off those reads.
+      // Querying this subcollection is allowed in full for a member or a staff monitor, and denied in full for anyone else.
       match /posts/{postId} {
-        allow read: if isMemberOf(groupId);
+        allow read: if isMemberOf(groupId) || isStaffGroupMonitor();
         allow create: if isMemberOf(groupId)
+          && !isPosterSanctioned()
           && request.resource.data.authorUid == request.auth.uid
           && request.resource.data.id == postId
           && request.resource.data.groupId == groupId
@@ -291,6 +377,49 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == 'KrCbOnCzNjTBSHfkJGGBkHvmM9W2';
       allow update, delete: if false;
     }
+    // Moderation ladder (v22.8.11). moderation/{uid} = { type: 'mute'|'suspend'|'ban', until (ms, or null for a permanent ban), reason, byUid, byRole, at }.
+    // Users can read their own doc. Staff and above can read any doc (to show status in Group Info and on posts).
+    // Create/update only if the actor's role is strictly higher than the target's, and never against themselves.
+    // Duration is role-gated: staff mute <= 24h; admin+ suspend 1h-30d; ban only VP/owner (until must be null).
+    // Lift (delete): mute by staff+; suspend by admin+; ban only VP/owner. Lift of mute/suspend also requires a higher rank than the target.
+    match /moderation/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isStaffPlus());
+      allow create, update: if canSanctionTarget(uid) && validSanctionDoc();
+      allow delete: if isSignedIn()
+        && request.auth.uid != uid
+        && resource.data.type in ['mute', 'suspend', 'ban']
+        && canLiftType(resource.data.type)
+        && (resource.data.type == 'ban' || canSanctionTarget(uid));
+    }
+    // Append-only staff log. mod_log/{id} = { targetUid, action: 'sanction'|'lift', type, until, reason, byUid, byRole, at }. No client updates or deletes.
+    match /mod_log/{logId} {
+      allow read: if isStaffPlus();
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['targetUid', 'action', 'type', 'until', 'reason', 'byUid', 'byRole', 'at'])
+        && request.resource.data.targetUid is string
+        && request.resource.data.targetUid.size() > 0
+        && request.resource.data.targetUid.size() <= 128
+        && request.resource.data.targetUid != request.auth.uid
+        && request.resource.data.action in ['sanction', 'lift']
+        && request.resource.data.type in ['mute', 'suspend', 'ban']
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.byUid == request.auth.uid
+        && request.resource.data.byRole == myRole()
+        && request.resource.data.byRole in ['staff', 'admin', 'vp', 'owner']
+        && request.resource.data.at is number
+        && (request.resource.data.until == null || request.resource.data.until is number)
+        && (
+          (request.resource.data.action == 'sanction'
+            && request.resource.data.reason.size() > 0
+            && canSanctionTarget(request.resource.data.targetUid)
+            && sanctionDurationOk())
+          || (request.resource.data.action == 'lift'
+            && canLiftType(request.resource.data.type)
+            && (request.resource.data.type == 'ban' || canSanctionTarget(request.resource.data.targetUid)))
+        );
+      allow update, delete: if false;
+    }
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;
@@ -311,7 +440,7 @@ Invites live in `group_invites/{groupId_inviteeUid}` (group id, group name, invi
 
 Follows live in `follows/{followerUid_followedUid}` (follower UID, followed UID, created time). Only signed-in users can read them; you can create a follow only as yourself (no self-follow) and delete only your own follow.
 
-v22.8.10 is a slip-parser fix only and does not change Firestore rules — you do not need to republish for that release. **You must publish these updated rules in the Firebase console** (Firestore → Rules → Publish) before shared Community, private group posts, invites, username search, the personal ROI log, follows, and the signup list work in the cloud. Publish this block once — it includes both the v22.8.7 `directory` and `users/{uid}/roi_bets` rules and the earlier group, invite, follow, and signup rules. Until you publish, main-feed posts stay on each device; group, invite, directory, and ROI cloud writes are denied (the app shows a short message, and the ROI tracker can still keep a clearly labeled local-only log on the device). Username search and cloud ROI storage will start working after this publish.
+v22.8.10 is a slip-parser fix only and does not change Firestore rules. **v22.8.11 adds the moderation ladder** (`moderation/{uid}` and append-only `mod_log/{id}`) and staff monitoring of private group posts, and you **must republish** these updated rules in the Firebase console (Firestore → Rules → Publish) for those features to be enforced in the cloud. This block also still includes the v22.8.7 `directory` and `users/{uid}/roi_bets` rules and the earlier group, invite, follow, and signup rules. Until you publish the v22.8.11 block, mutes, suspensions, and bans will not be enforced by Firestore, and staff will not be able to read private group posts they are not a member of. `config/roles` is unchanged (public read, no client writes). A compact, comment-stripped copy of the same rules is in `docs/rules_min.txt` (and `/workspace/rules_min.txt` on the build box).
 
 New accounts also create a document in `signups` (username, email, signup time, and account id). Clients can only create their own document; they cannot update or delete the list. The owner account listed in the rules may read the list when signed in. You can also view and export the list in the Firebase console (see “New-account list and email alert” below).
 
@@ -346,6 +475,14 @@ Role badges (CEO / Owner, VP, Admin, Staff, Founding Tester, numbered Tester) ar
 ## v22.8.10 (settled slip payout)
 
 See [SLIP_UPLOAD.md](SLIP_UPLOAD.md). Settled FanDuel slips that show **WON ON FANDUEL** (or WON $X / Paid $X) are now recorded as a win with profit = payout − stake. This release does not change Firebase config or Firestore rules.
+
+## v22.8.11 (moderation ladder)
+
+Staff and team can mute a member from posting for up to 24 hours (for bad language or bullying) and can monitor private group posts when the single `VS_STAFF_GROUP_MONITOR` / `staffGroupMonitorOn()` flag is on. That monitoring is disclosed in the group panel and in the Privacy Policy; flipping the flag in the app **and** in these rules (then republishing) turns it off. Admins can do everything staff can, plus suspend a member from community posts for 1 hour up to 30 days; admins cannot ban. VP and owner can do everything admins can, plus issue a permanent ban, which only a VP or owner can lift.
+
+Sanctions live in `moderation/{uid}` = `{ type: 'mute'|'suspend'|'ban', until (ms, or null for a permanent ban), reason, byUid, byRole, at }`. Each action (and each lift) also appends `mod_log/{id}`. Users can read their own moderation document. The rules block self-sanctions, sanctions of an equal or higher role, and out-of-range durations. A sanctioned user cannot create community or group posts (the rules use `get()` of `moderation/{uid}` and stay under the 10-get limit). In the app, a Moderate action appears on posts and in Group Info member rows only for permitted roles. Sanctioned users see a banner and a disabled composer with time remaining.
+
+`config/roles` is unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. The slip-parser fix from v22.8.10 is still included.
 
 ## 6. Paste the config into the app
 

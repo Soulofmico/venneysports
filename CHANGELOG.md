@@ -6,16 +6,21 @@ Every date below comes from the real GitHub commit history of [`Soulofmico/venne
 
 | | |
 |---|---|
-| Total commits | **83** |
-| Releases on GitHub | **46** (v8 to v22.8.10) |
+| Total commits | **86** |
+| Releases on GitHub | **47** (v8 to v22.8.11) |
 | Day 1 (first commit) | Tue Nov 24, 2026 · 2:16 PM CST ([`093fa9e`](https://github.com/Soulofmico/venneysports/commit/093fa9eb2b436901709369f3f009afd4b4e8aabb)) |
-| Latest release | Sun Nov 29, 2026 · 3:49 PM CST ([`acc8bcd`](https://github.com/Soulofmico/venneysports/commit/acc8bcd99f8d8c4e52608babe0994d155fe92f8b)) |
+| Latest release | Sun Nov 29, 2026 · 3:56 PM CST ([`a0d1643`](https://github.com/Soulofmico/venneysports/commit/a0d16432190c77d673e5c27c050e4dbff87847db)) |
 | Active days | 6 (Nov 24, Nov 25, Nov 26, Nov 27, Nov 28, Nov 29) |
-| Current live version | **v22.8.10** |
+| Current live version | **v22.8.11** |
 | Live app | https://soulofmico.github.io/venneysports/ |
-| Generated | Nov 29, 2026 · 3:49 PM CST |
+| Generated | Nov 29, 2026 · 3:57 PM CST |
 
 ## Releases (newest first)
+
+### v22.8.11 · Sun Nov 29, 2026 · 3:56 PM CST
+v22.8.11 adds the moderation ladder on top of the v22.8.10 slip-parser fix. Staff and team can mute a member from posting for up to 24 hours for bad language or bullying, and can monitor private group posts when a single flag is on. That monitoring is disclosed in the group panel and in the Privacy Policy; the owner turns it off by flipping VS_STAFF_GROUP_MONITOR in the app and staffGroupMonitorOn() in the Firestore rules, then republishing the rules. Admins can do everything staff can, plus suspend a member from community posts for 1 hour up to 30 days, and cannot ban. VP and owner can do everything admins can, plus issue a permanent ban, which only a VP or owner can lift. Sanctions are stored in moderation/{uid} (type mute, suspend, or ban; until in milliseconds or null for a permanent ban; reason; byUid; byRole; at) and each action or lift appends an entry to mod_log/{id}. The rules block self-sanctions, sanctions of an equal or higher role, and out-of-range durations. Users can read their own moderation document. A sanctioned user cannot create community or group posts (the rules stay under the 10-get limit). In the app, a Moderate action appears on posts and in Group Info member rows only for permitted roles. Sanctioned users see a banner and a disabled composer with time remaining. config/roles is unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. Firebase web config is unchanged. The 21+ gate and theme are unchanged. The v22.8.10 slip fix (WON ON book as settled payout, profit = payout minus stake) is still included. No Odds API credits are used by this release. The owner must republish the updated Firestore rules for cloud enforcement.
+
+Commit [`a0d1643`](https://github.com/Soulofmico/venneysports/commit/a0d16432190c77d673e5c27c050e4dbff87847db) · _v22.8.11: moderation ladder (mute, suspend, ban) on the v22.8.10 slip fix_
 
 ### v22.8.10 · Sun Nov 29, 2026 · 3:49 PM CST
 v22.8.10 is a small slip-parser fix on 8.9. A settled FanDuel slip that showed $50.00 TOTAL WAGER and $212.96 WON ON FANDUEL (no TOTAL PAYOUT label) was being recorded as about a $14 win instead of payout $212.96 and profit $162.96. The parser now treats WON ON <book> $X, WON $X, and Paid $X as the settled total return, sets the result to a win, and records profit as payout minus stake. A smaller stray number or leftover odds line can no longer override a labeled payout. The same amounts work when they sit above the labels or arrive on separate lines in either order. Saving a slip now stores the payout on the bet so profit uses that figure instead of American-odds math. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. Firebase config and Firestore rules are unchanged. The 21+ gate and theme are unchanged. No Odds API credits are used by this release.
@@ -362,6 +367,9 @@ These builds were made on Day 1 before the repository existed. Times are the sav
 | 81 | Sun Nov 29, 2026 · 6:29 AM CST | [`40d8b18`](https://github.com/Soulofmico/venneysports/commit/40d8b18cac37e10c1dda152a1d7570b9ef474a1e) | v22.8.9: seven-tab nav, Following, faster group chat, change password, own-role permissions |
 | 82 | Sun Nov 29, 2026 · 6:30 AM CST | [`766b61a`](https://github.com/Soulofmico/venneysports/commit/766b61a74837a83cf419d25ecd87770120aa49ae) | changelog: v22.8.9 seven-tab nav, Following, faster group chat, change password, own-role permissions |
 | 83 | Sun Nov 29, 2026 · 3:49 PM CST | [`acc8bcd`](https://github.com/Soulofmico/venneysports/commit/acc8bcd99f8d8c4e52608babe0994d155fe92f8b) | v22.8.10: fix FanDuel settled slip payout (WON ON) |
+| 84 | Sun Nov 29, 2026 · 3:51 PM CST | [`9bc94c4`](https://github.com/Soulofmico/venneysports/commit/9bc94c47815150aeda254cf3ae659e20db46f841) | changelog: v22.8.10 FanDuel settled slip payout (WON ON) |
+| 85 | Sun Nov 29, 2026 · 3:52 PM CST | [`b4c404e`](https://github.com/Soulofmico/venneysports/commit/b4c404e1924b46c976ced44d5ceea5be869b18dd) | docs: restore v22.8.9 accounts-setup section and add v22.8.10 slip note |
+| 86 | Sun Nov 29, 2026 · 3:56 PM CST | [`a0d1643`](https://github.com/Soulofmico/venneysports/commit/a0d16432190c77d673e5c27c050e4dbff87847db) | v22.8.11: moderation ladder (mute, suspend, ban) on the v22.8.10 slip fix |
 
 ---
-Source: GitHub API commit list for `main`, fetched Nov 29, 2026 3:49 PM CST. Each SHA links to the commit on GitHub.
+Source: GitHub API commit list for `main`, fetched Nov 29, 2026 3:57 PM CST. Each SHA links to the commit on GitHub.
