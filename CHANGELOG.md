@@ -6,16 +6,21 @@ Every date below comes from the real GitHub commit history of [`Soulofmico/venne
 
 | | |
 |---|---|
-| Total commits | **55** |
-| Releases on GitHub | **33** (v8 to v22.7.2) |
+| Total commits | **58** |
+| Releases on GitHub | **34** (v8 to v22.7.3) |
 | Day 1 (first commit) | Tue Nov 24, 2026 · 2:16 PM CST ([`093fa9e`](https://github.com/Soulofmico/venneysports/commit/093fa9eb2b436901709369f3f009afd4b4e8aabb)) |
-| Latest release | Sun Nov 29, 2026 · 2:16 AM CST ([`47c79f8`](https://github.com/Soulofmico/venneysports/commit/47c79f8a25ca05c3ce46f54fd8c91aa2e7393901)) |
+| Latest release | Sun Nov 29, 2026 · 2:29 AM CST ([`5f73ed2`](https://github.com/Soulofmico/venneysports/commit/5f73ed2e17fd5c3da55d85ac720c9afdfa5aadf2)) |
 | Active days | 6 (Nov 24, Nov 25, Nov 26, Nov 27, Nov 28, Nov 29) |
-| Current live version | **v22.7.2** |
+| Current live version | **v22.7.3** |
 | Live app | https://soulofmico.github.io/venneysports/ |
-| Generated | Nov 29, 2026 · 2:16 AM CST |
+| Generated | Nov 29, 2026 · 2:29 AM CST |
 
 ## Releases (newest first)
+
+### v22.7.3 · Sun Nov 29, 2026 · 2:29 AM CST
+Usernames keep capital letters exactly as typed, and a language check rejects offensive names before they are saved. The editor and sign-up field used to force lowercase on every keystroke, and the stored handle, Community display name, Auth display name, and cloud account username were all written in lowercase, so a name like SoulOfMico became soulofmico. Those paths now save and display the exact spelling. Reserved and already-taken checks stay case-insensitive, so the same name with different capitalization cannot be taken twice. A built-in English language check also runs whenever a username or Community display name is set or changed (sign-up, Edit profile, and other handle writes). It catches common evasions (character substitutions, repeated letters, separators between letters, mixed case) and uses a segment/word-boundary approach so ordinary words are not blocked. A rejected name is not written to this device, the Auth display name, or the cloud account, and sign-up is stopped before the account is created. The message shown in the field is "Username not allowed". Usernames already stored are left unchanged. Firebase web config unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. The 21+ gate, splits disclaimer, midnight-purple theme, not-a-gambling-site banner and helplines are unchanged. The setup guide (docs/ACCOUNTS_SETUP.md) documents exact-case usernames and the language check. Tests: headless Chromium at 390x844 and 1280x800 with a simulated auth adapter, The Odds API blocked (0 credits). New checks 18/18 (SoulOfMico stays SoulOfMico after sign-up, reload, and sign-out/in; Classic and Assassin-style names are allowed; blocked variants fail with the same message and are not stored; uniqueness is case-insensitive; an unedited stored handle is not rewritten). Username checks 13/13. Identity checks 23/23. Profile-editor checks 19/19. A live Firebase sign-up was not repeated for this patch.
+
+Commit [`5f73ed2`](https://github.com/Soulofmico/venneysports/commit/5f73ed2e17fd5c3da55d85ac720c9afdfa5aadf2) · _v22.7.3: keep username capitalization exactly as typed and reject offensive usernames_
 
 ### v22.7.2 · Sun Nov 29, 2026 · 2:16 AM CST
 Display names and community badges are now strictly per-account. Switching accounts could leave the previous username on the next profile, and every local Community post could show the viewer's own badge (all ADMIN in one feed) because a post marked author: local was treated as mine and painted with vsMyBadge(). Usernames are now parked and restored by Firebase UID (vs_user_profile:<uid> and vs_community_name:<uid>); signing out clears the active name so it cannot leak onto a signed-out or different profile, while the local post feed (vs_community_v1) is never deleted. New posts store authorUid when the author is signed in, never a role snapshot. Each post's badge is resolved only with vsBadgeForUid(authorUid) against config/roles. Posts with no author UID keep their original text, name, bet, likes, comments and time, and show no badge. The simulated test badge applies only to the signed-in user's own posts. If you do not change your username, it stays exactly as entered: sign-in, profile load, and saving Edit profile with the field unchanged will not replace it with an email prefix or a Google name. Saving a changed username in Edit profile now uploads immediately (sync on save, not only a delayed watcher) so a second device sees the new handle. Firebase web config unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. The 21+ gate, splits disclaimer, midnight-purple theme, not-a-gambling-site banner and helplines are unchanged. The setup guide (docs/ACCOUNTS_SETUP.md) documents per-account names, author-only badges, and that older posts are left as typed. Tests: headless Chromium at 390x844 and 1280x800 with a simulated auth adapter, The Odds API blocked (0 credits). New identity checks 23/23 (owner and admin names stay isolated across a switch and sign-out, each post shows only its author's badge, seeded legacy posts are unchanged, an unedited username stays exact). Username checks 13/13 including a changed profile username updating the cloud copy and a fresh-device restore. Badge layout checks 77/77. Profile-editor checks 19/19. A live Firebase sign-up was not repeated for this patch. Community posts still live only on each device until a later shared-feed release.
@@ -269,6 +274,9 @@ These builds were made on Day 1 before the repository existed. Times are the sav
 | 53 | Sun Nov 29, 2026 · 1:49 AM CST | [`0662cc1`](https://github.com/Soulofmico/venneysports/commit/0662cc10a419bde096a4fec9023bdc294af6842f) | changelog: v22.7.1 persist profile username across email sign-in |
 | 54 | Sun Nov 29, 2026 · 1:49 AM CST | [`78a85f9`](https://github.com/Soulofmico/venneysports/commit/78a85f9e7969d4d91dcf06c7959e3e988ff821b3) | docs: username storage and restore on email sign-in (v22.7.1) |
 | 55 | Sun Nov 29, 2026 · 2:16 AM CST | [`47c79f8`](https://github.com/Soulofmico/venneysports/commit/47c79f8a25ca05c3ce46f54fd8c91aa2e7393901) | v22.7.2: keep display names per account, show each community post's author badge, and leave already-typed posts unchanged |
+| 56 | Sun Nov 29, 2026 · 2:16 AM CST | [`a03f6c2`](https://github.com/Soulofmico/venneysports/commit/a03f6c2fcd839c978ed9a95fec1aa9f27edf5ac3) | changelog: v22.7.2 per-account display names and author-only community badges |
+| 57 | Sun Nov 29, 2026 · 2:16 AM CST | [`c54dbad`](https://github.com/Soulofmico/venneysports/commit/c54dbad290a3276a841d2e11999d08779a712de5) | docs: v22.7.2 community posts, badges, and unchanged username stays exact |
+| 58 | Sun Nov 29, 2026 · 2:29 AM CST | [`5f73ed2`](https://github.com/Soulofmico/venneysports/commit/5f73ed2e17fd5c3da55d85ac720c9afdfa5aadf2) | v22.7.3: keep username capitalization exactly as typed and reject offensive usernames |
 
 ---
-Source: GitHub API commit list for `main`, fetched Nov 29, 2026 2:16 AM CST. Each SHA links to the commit on GitHub.
+Source: GitHub API commit list for `main`, fetched Nov 29, 2026 2:29 AM CST. Each SHA links to the commit on GitHub.
