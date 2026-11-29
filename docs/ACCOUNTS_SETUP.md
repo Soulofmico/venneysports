@@ -51,6 +51,26 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
+    // Shared community feed (v22.8). Public read. Create only as yourself; update likes/comments only; delete only by the author.
+    match /community_posts/{postId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.id == postId
+        && request.resource.data.keys().hasAll(['id', 'name', 'text', 'sport', 'bet', 'at', 'authorUid', 'likes', 'comments'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.text is string && request.resource.data.text.size() <= 2000
+        && request.resource.data.sport is string && request.resource.data.sport.size() <= 40
+        && request.resource.data.authorUid is string && request.resource.data.authorUid.size() > 0 && request.resource.data.authorUid.size() <= 128
+        && request.resource.data.at is number
+        && request.resource.data.likes is list && request.resource.data.likes.size() <= 500
+        && request.resource.data.comments is list && request.resource.data.comments.size() <= 200;
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'comments'])
+        && request.resource.data.likes is list && request.resource.data.likes.size() <= 500
+        && request.resource.data.comments is list && request.resource.data.comments.size() <= 200;
+      allow delete: if request.auth != null && request.auth.uid == resource.data.authorUid;
+    }
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;
@@ -60,6 +80,8 @@ service cloud.firestore {
 ```
 
 Each account's data lives in one document, `users/{uid}`. No one can read anyone else's.
+
+Community posts live in `community_posts`. Anyone can read them. A signed-in user can create a post only with their own `authorUid`, can update only `likes` and `comments`, and can delete only their own posts. **You must publish these updated rules in the Firebase console** (Firestore → Rules → Publish) before shared Community works on the live site. Until then, posts stay on each device.
 
 Role badges (CEO / Owner, VP, Admin, Staff, Founding Tester, numbered Tester) are assigned in a separate document, `config/roles`, keyed by Firebase UID. The app never looks up roles by email, and it never ships personal emails in the client. Until you publish the updated rules above and add UIDs to `config/roles`, badges can still be previewed locally for testing, but they will not appear on a live account.
 
@@ -139,6 +161,15 @@ Accounts switch on only when `apiKey`, `authDomain`, `projectId` and `appId` are
 - Sign-out and switching accounts do not delete the local post feed (`vs_community_v1`). Profile usernames are kept per account so one sign-in cannot overwrite another.
 
 
+
+## Community posts (v22.8.0)
+- When you are signed in, new Community posts are written to the Firestore collection `community_posts` (id, name, text, sport, bet, at, authorUid, likes, comments) and are visible to every signed-in user. The feed is fetched (and kept live) when you open Community.
+- Posting requires sign-in. The author's badge comes from `config/roles` by `authorUid`, never from the viewer's role.
+- Posts already on a device are not deleted. If a local post has your `authorUid`, it is uploaded once (idempotent by post id) so others can see it. Older posts with no account id stay on that device only.
+- If you are signed out or offline, the app falls back to the local feed on this device.
+- Display names on posts keep capital letters exactly as typed, and the same language check as usernames applies ("Username not allowed").
+- The in-app Privacy Policy now states that signed-in Community posts are stored in Firebase and visible to other signed-in users.
+
 ## What syncs
 - Bets (including parlay legs and bets added from the slip reader)
 - Starting bankroll, unit size, goal, bankroll ledger, risk limits, sportsbooks list
@@ -149,6 +180,7 @@ Accounts switch on only when `apiKey`, `authDomain`, `projectId` and `appId` are
 - The 21+ age confirmation (asked on each device)
 - Older device-only profiles and their password hashes (never uploaded)
 - Bet slip screenshots (never stored or uploaded anywhere)
+- Community posts made without an account (no `authorUid`) — they are not uploaded
 
 ## How sync works (short version)
 - Your phone stays the main copy, so the app works fully offline.
