@@ -6,19 +6,33 @@ Every date below comes from the real GitHub commit history of [`Soulofmico/venne
 
 | | |
 |---|---|
-| Total commits | **39** |
+| Total commits | **40** |
 | Releases on GitHub | **27** (v8 to v22.6.2) |
 | Day 1 (first commit) | Tue Nov 24, 2026 · 2:16 PM CST ([`093fa9e`](https://github.com/Soulofmico/venneysports/commit/093fa9eb2b436901709369f3f009afd4b4e8aabb)) |
 | Latest release | Sat Nov 28, 2026 · 10:49 PM CST ([`0b4d59c`](https://github.com/Soulofmico/venneysports/commit/0b4d59c7f4d6da2e85f111a4584b4a919f790170)) |
 | Active days | 5 (Nov 24, Nov 25, Nov 26, Nov 27, Nov 28) |
 | Current live version | **v22.6.2** |
 | Live app | https://soulofmico.github.io/venneysports/ |
-| Generated | Nov 28, 2026 · 10:49 PM CST |
+| Generated | Nov 28, 2026 · 10:50 PM CST |
 
 ## Releases (newest first)
 
 ### v22.6.2 · Sat Nov 28, 2026 · 10:49 PM CST
 Cloud accounts switched on with the owner's Firebase project (no Analytics). If a sign-in method, the site address, or the cloud database isn't set up yet, the sign-in sheet says so in plain words and the app keeps working on the device: sync shows Offline and retries quietly instead of erroring. The website address was removed from the in-app Privacy Policy, from shared bet-slip text, and from the group-invite fallback message.
+
+**Firebase accounts setup session · Sat Nov 28, 2026 (evening, CST)**
+
+1. Firebase project created in the Firebase console: venneysports-6d774 (Google Analytics not used by the app).
+2. A second project owner was added in Project settings > Users and permissions (no email addresses are recorded here).
+3. Web app registered in the project (Firebase Hosting not used; the site stays on GitHub Pages). Firebase showed the public web config.
+4. Authentication > Sign-in method: Email/Password enabled and Google enabled (project support email chosen in the console only).
+5. Authentication > Settings > Authorized domains: the GitHub Pages domain added so Google sign-in is allowed from the live site.
+6. Firestore Database created in production mode.
+7. Firestore security rules published (10:36 PM CST version): each signed-in user can read and write only users/{their uid}; everything else is closed.
+8. Config wired into the app: src/auth_config.js now holds the project's public web config (apiKey, authDomain, projectId, appId, storageBucket, messagingSenderId; no measurementId, no Analytics). The key itself is public by design and is not repeated in these docs.
+9. Error handling for setup that is not finished yet: sign-in methods off, domain not authorized, Firestore missing or rules denying, or the Firebase files blocked all show a plain message and the app stays local-only (sync shows Offline). Tested with a simulated Firebase in Chrome and Safari engines; 0 Odds API credits used.
+10. In-app Privacy Policy: the line naming the website address now reads "the VenneySports app and website (the 'Service')" with no domain. The domain was also removed from shared bet-slip text and the group-invite fallback message.
+11. Deployed as v22.6.2 and the setup guide (docs/ACCOUNTS_SETUP.md) updated to say the config is wired in.
 
 Commit [`0b4d59c`](https://github.com/Soulofmico/venneysports/commit/0b4d59c7f4d6da2e85f111a4584b4a919f790170) · _v22.6.2: Firebase config wired in (accounts on; friendly fallbacks until console setup is finished); remove site domain from in-app Privacy Policy and share text_
 
@@ -209,6 +223,7 @@ These builds were made on Day 1 before the repository existed. Times are the sav
 | 37 | Sat Nov 28, 2026 · 10:31 PM CST | [`95d991d`](https://github.com/Soulofmico/venneysports/commit/95d991dbe9a8f4b154ed6e78e3ddb0686780a5fc) | v22.6.1: fix page scroll after the sign-in sheet closes (Safari/WebKit keyboard scroll), Esc closes sheets, age gate scrolls on short screens |
 | 38 | Sat Nov 28, 2026 · 10:49 PM CST | [`0b4d59c`](https://github.com/Soulofmico/venneysports/commit/0b4d59c7f4d6da2e85f111a4584b4a919f790170) | v22.6.2: Firebase config wired in (accounts on; friendly fallbacks until console setup is finished); remove site domain from in-app Privacy Policy and share text |
 | 39 | Sat Nov 28, 2026 · 10:49 PM CST | [`d1f726b`](https://github.com/Soulofmico/venneysports/commit/d1f726bf7e625964988a1f9d4b68e5b36ca9663c) | docs: note Firebase config is wired in as of v22.6.2 |
+| 40 | Sat Nov 28, 2026 · 10:49 PM CST | [`abb9d3b`](https://github.com/Soulofmico/venneysports/commit/abb9d3ba2b1c2a3946f3ec197378c735b8698644) | changelog: v22.6.1 and v22.6.2 |
 
 ---
-Source: GitHub API commit list for `main`, fetched Nov 28, 2026 10:49 PM CST. Each SHA links to the commit on GitHub.
+Source: GitHub API commit list for `main`, fetched Nov 28, 2026 10:50 PM CST. Each SHA links to the commit on GitHub.
