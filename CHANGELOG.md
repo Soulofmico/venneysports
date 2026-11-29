@@ -6,16 +6,26 @@ Every date below comes from the real GitHub commit history of [`Soulofmico/venne
 
 | | |
 |---|---|
-| Total commits | **35** |
-| Releases on GitHub | **25** (v8 to v22.6) |
+| Total commits | **39** |
+| Releases on GitHub | **27** (v8 to v22.6.2) |
 | Day 1 (first commit) | Tue Nov 24, 2026 · 2:16 PM CST ([`093fa9e`](https://github.com/Soulofmico/venneysports/commit/093fa9eb2b436901709369f3f009afd4b4e8aabb)) |
-| Latest release | Sat Nov 28, 2026 · 9:53 PM CST ([`fa7fe19`](https://github.com/Soulofmico/venneysports/commit/fa7fe19c65245c8de4202b30c9f3ea0a2b7402b1)) |
+| Latest release | Sat Nov 28, 2026 · 10:49 PM CST ([`0b4d59c`](https://github.com/Soulofmico/venneysports/commit/0b4d59c7f4d6da2e85f111a4584b4a919f790170)) |
 | Active days | 5 (Nov 24, Nov 25, Nov 26, Nov 27, Nov 28) |
-| Current live version | **v22.6** |
+| Current live version | **v22.6.2** |
 | Live app | https://soulofmico.github.io/venneysports/ |
-| Generated | Nov 28, 2026 · 9:53 PM CST |
+| Generated | Nov 28, 2026 · 10:49 PM CST |
 
 ## Releases (newest first)
+
+### v22.6.2 · Sat Nov 28, 2026 · 10:49 PM CST
+Cloud accounts switched on with the owner's Firebase project (no Analytics). If a sign-in method, the site address, or the cloud database isn't set up yet, the sign-in sheet says so in plain words and the app keeps working on the device: sync shows Offline and retries quietly instead of erroring. The website address was removed from the in-app Privacy Policy, from shared bet-slip text, and from the group-invite fallback message.
+
+Commit [`0b4d59c`](https://github.com/Soulofmico/venneysports/commit/0b4d59c7f4d6da2e85f111a4584b4a919f790170) · _v22.6.2: Firebase config wired in (accounts on; friendly fallbacks until console setup is finished); remove site domain from in-app Privacy Policy and share text_
+
+### v22.6.1 · Sat Nov 28, 2026 · 10:31 PM CST
+Scroll fix. On a laptop, especially in Safari, the page could stop responding to scrolling after the new sign-in sheet had been opened and closed: the closed sheet kept the keyboard/scroll focus. Closed sheets now hand scrolling back to the page and cannot be tabbed into, Escape closes an open sheet, page or menu, and the 21+ notice can scroll on very short or zoomed screens. New scroll test covers every page, sheet and menu in Chrome and Safari engines on phone and laptop sizes.
+
+Commit [`95d991d`](https://github.com/Soulofmico/venneysports/commit/95d991dbe9a8f4b154ed6e78e3ddb0686780a5fc) · _v22.6.1: fix page scroll after the sign-in sheet closes (Safari/WebKit keyboard scroll), Esc closes sheets, age gate scrolls on short screens_
 
 ### v22.6 · Sat Nov 28, 2026 · 9:53 PM CST
 User accounts scaffold (off until the owner adds a Firebase config). One sign-in sheet for email/password and Continue with Google, with a 21+ and Terms/Privacy checkbox on sign-up and a forgot-password link. Signed-in bets, bankroll, goal, limits, books, watchlist, alert settings and profile sync to the user's own cloud document with a debounced save; first sign-in merges device and cloud bets by ID (newer edit wins) and shows a one-time Synced X bets toast. Sync status reads Synced, Syncing or Offline. New Account screen with Sync now, Sign out (keeps data), Sign out and clear this device, and Delete account. Account initial shows on the header and menu. Until configured the sheet shows Accounts are almost ready and the app stays fully on-device. Setup guide in docs/ACCOUNTS_SETUP.md.
@@ -195,6 +205,10 @@ These builds were made on Day 1 before the repository existed. Times are the sav
 | 33 | Sat Nov 28, 2026 · 5:56 AM CST | [`fe4ab55`](https://github.com/Soulofmico/venneysports/commit/fe4ab552feaf82130aceee500e45ff29fa17c72e) | Changelog: add v22.5 (Key Games \| All Games on Trends) |
 | 34 | Sat Nov 28, 2026 · 9:53 PM CST | [`fa7fe19`](https://github.com/Soulofmico/venneysports/commit/fa7fe19c65245c8de4202b30c9f3ea0a2b7402b1) | v22.6: user accounts scaffold (Firebase email/password + Google, cloud sync) — off until configured |
 | 35 | Sat Nov 28, 2026 · 9:53 PM CST | [`4fcc237`](https://github.com/Soulofmico/venneysports/commit/4fcc237e0acc9647c31f04fbaa3e2bd73cf1f46c) | docs: Firebase accounts setup guide (v22.6) |
+| 36 | Sat Nov 28, 2026 · 9:53 PM CST | [`e030a81`](https://github.com/Soulofmico/venneysports/commit/e030a81dfa33d4b8843af32f5278ddb02fa81e0c) | changelog: v22.6 accounts scaffold |
+| 37 | Sat Nov 28, 2026 · 10:31 PM CST | [`95d991d`](https://github.com/Soulofmico/venneysports/commit/95d991dbe9a8f4b154ed6e78e3ddb0686780a5fc) | v22.6.1: fix page scroll after the sign-in sheet closes (Safari/WebKit keyboard scroll), Esc closes sheets, age gate scrolls on short screens |
+| 38 | Sat Nov 28, 2026 · 10:49 PM CST | [`0b4d59c`](https://github.com/Soulofmico/venneysports/commit/0b4d59c7f4d6da2e85f111a4584b4a919f790170) | v22.6.2: Firebase config wired in (accounts on; friendly fallbacks until console setup is finished); remove site domain from in-app Privacy Policy and share text |
+| 39 | Sat Nov 28, 2026 · 10:49 PM CST | [`d1f726b`](https://github.com/Soulofmico/venneysports/commit/d1f726bf7e625964988a1f9d4b68e5b36ca9663c) | docs: note Firebase config is wired in as of v22.6.2 |
 
 ---
-Source: GitHub API commit list for `main`, fetched Nov 28, 2026 9:53 PM CST. Each SHA links to the commit on GitHub.
+Source: GitHub API commit list for `main`, fetched Nov 28, 2026 10:49 PM CST. Each SHA links to the commit on GitHub.
