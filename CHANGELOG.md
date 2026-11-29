@@ -6,16 +6,21 @@ Every date below comes from the real GitHub commit history of [`Soulofmico/venne
 
 | | |
 |---|---|
-| Total commits | **61** |
-| Releases on GitHub | **35** (v8 to v22.8.0) |
+| Total commits | **65** |
+| Releases on GitHub | **36** (v8 to v22.8.1) |
 | Day 1 (first commit) | Tue Nov 24, 2026 · 2:16 PM CST ([`093fa9e`](https://github.com/Soulofmico/venneysports/commit/093fa9eb2b436901709369f3f009afd4b4e8aabb)) |
-| Latest release | Sun Nov 29, 2026 · 2:38 AM CST ([`efdd4b5`](https://github.com/Soulofmico/venneysports/commit/efdd4b5af55caa6a8e63d936107ebf41eb07e259)) |
+| Latest release | Sun Nov 29, 2026 · 3:10 AM CST ([`c2a46ca`](https://github.com/Soulofmico/venneysports/commit/c2a46ca08ae6edb0adc922548f1e6feaf7320efc)) |
 | Active days | 6 (Nov 24, Nov 25, Nov 26, Nov 27, Nov 28, Nov 29) |
-| Current live version | **v22.8.0** |
+| Current live version | **v22.8.1** |
 | Live app | https://soulofmico.github.io/venneysports/ |
-| Generated | Nov 29, 2026 · 2:38 AM CST |
+| Generated | Nov 29, 2026 · 3:10 AM CST |
 
 ## Releases (newest first)
+
+### v22.8.1 · Sun Nov 29, 2026 · 3:10 AM CST
+Community posts now use your account username as the display name. The username you enter at sign-up is the permanent default for that account and stays exactly as typed (including capital letters) until you change it in Edit profile; signing in, refreshing, or switching accounts does not overwrite, reset, or replace it. On a new or cleared device, signing in restores that username from the cloud account. While you are signed in, the Community Display name field is filled with your username, locked, and labeled "Uses your username; change it in Edit profile." New posts — saved on the device and in the shared community_posts collection — always use that username, even if the field is edited in the page, so the name cannot be spoofed. A later Edit profile change updates the username and the community display name for future posts only; existing posts keep the name they were saved with. If you are signed in without a username, you are asked to set one in Edit profile before posting. If you are signed out, the name field stays editable for any local-only use. Firebase web config unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. The 21+ gate, splits disclaimer, midnight-purple theme, not-a-gambling-site banner and helplines are unchanged. Tests: headless Chromium at 390x844 and 1280x800 with simulated Auth and Firestore, The Odds API blocked (0 credits). New checks cover the locked composer, a tampered form value ignored on save, local and mocked Firestore posts using the account username, sign-up becoming the default, login on a cleared device restoring it, a profile edit changing both, and no change when the username is left alone.
+
+Commit [`c2a46ca`](https://github.com/Soulofmico/venneysports/commit/c2a46ca08ae6edb0adc922548f1e6feaf7320efc) · _v22.8.1: lock community display name to the account username_
 
 ### v22.8.0 · Sun Nov 29, 2026 · 2:38 AM CST
 Shared Community feed. Until now every Community post lived only in that device's local storage, so two signed-in people could not see each other's posts. When you are signed in, new posts are written to a Firestore collection, community_posts (id, name, text, sport, bet, time, authorUid, likes, comments), fetched when you open Community, and kept live. Posting requires sign-in. Each post shows only its author's role badge from config/roles by authorUid, never the viewer's badge. Posts already on a device are not deleted: if a local post has your authorUid it is uploaded once (idempotent by post id) so others can see it; older posts with no account id stay on that device only and are described that way in the feed. If you are signed out or offline, the app falls back to the local feed. Display names on posts keep capital letters exactly as typed, and the same language check as usernames applies (a rejected name is not written). The in-app Privacy Policy now says that signed-in Community posts are stored in Firebase and visible to other signed-in users. The setup guide (docs/ACCOUNTS_SETUP.md) has the complete merged Firestore rules: existing users/{uid} and public-read config/roles (no client writes), plus community_posts (read only when signed in; create only when signed in and authorUid matches the signed-in user, with size limits; update limited to likes and comments; delete only by the author; everything else closed). config/roles stays public-read. Those rules must be published in the Firebase console before shared Community works on the live site. Firebase web config unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. The 21+ gate, splits disclaimer, midnight-purple theme, not-a-gambling-site banner and helplines are unchanged. Tests: headless Chromium at 390x844 and 1280x800 with simulated Auth and Firestore, The Odds API blocked (0 credits). New community checks 14/14 (two accounts see each other's posts, badges are the author's, local and legacy posts are retained, signed-out posting is refused and other people's posts are hidden, re-upload does not overwrite, SoulOfMico and Classic stay exact, a blocked display name is not stored). Identity, username, and language checks from v22.7 still passed on this build aside from version-string assertions that looked for v22.7.x.
@@ -285,6 +290,10 @@ These builds were made on Day 1 before the repository existed. Times are the sav
 | 59 | Sun Nov 29, 2026 · 2:29 AM CST | [`8e1ca20`](https://github.com/Soulofmico/venneysports/commit/8e1ca20c7e73d20b334d0e120ac4a61efe9f80ab) | changelog: v22.7.3 exact-case usernames and language check |
 | 60 | Sun Nov 29, 2026 · 2:29 AM CST | [`2780d7f`](https://github.com/Soulofmico/venneysports/commit/2780d7f63a5ee0849937bbbdade0348bc5725c06) | docs: v22.7.3 exact-case usernames and language check |
 | 61 | Sun Nov 29, 2026 · 2:38 AM CST | [`efdd4b5`](https://github.com/Soulofmico/venneysports/commit/efdd4b5af55caa6a8e63d936107ebf41eb07e259) | v22.8.0: shared Firestore community feed so signed-in users can see each others posts |
+| 62 | Sun Nov 29, 2026 · 2:38 AM CST | [`a4f2fee`](https://github.com/Soulofmico/venneysports/commit/a4f2fee6d12d5d6631ab9579f80c347d0dbbfefa) | changelog: v22.8.0 shared Firestore community feed |
+| 63 | Sun Nov 29, 2026 · 2:38 AM CST | [`14d5ab6`](https://github.com/Soulofmico/venneysports/commit/14d5ab6416b7aa1f1ec0b03e22d2b0936d1bf3da) | docs: v22.8.0 community_posts Firestore rules and setup notes |
+| 64 | Sun Nov 29, 2026 · 2:47 AM CST | [`0ab3adc`](https://github.com/Soulofmico/venneysports/commit/0ab3adc6b2f870275dd8ffd36973fec2c50be495) | docs: community_posts reads require a signed-in user |
+| 65 | Sun Nov 29, 2026 · 3:10 AM CST | [`c2a46ca`](https://github.com/Soulofmico/venneysports/commit/c2a46ca08ae6edb0adc922548f1e6feaf7320efc) | v22.8.1: lock community display name to the account username |
 
 ---
-Source: GitHub API commit list for `main`, fetched Nov 29, 2026 2:38 AM CST. Each SHA links to the commit on GitHub.
+Source: GitHub API commit list for `main`, fetched Nov 29, 2026 3:10 AM CST. Each SHA links to the commit on GitHub.
