@@ -51,9 +51,9 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
-    // Shared community feed (v22.8). Public read. Create only as yourself; update likes/comments only; delete only by the author.
+    // Shared community feed (v22.8). Signed-in read. Create only as yourself; update likes/comments only; delete only by the author.
     match /community_posts/{postId} {
-      allow read: if true;
+      allow read: if request.auth != null;
       allow create: if request.auth != null
         && request.resource.data.authorUid == request.auth.uid
         && request.resource.data.id == postId
@@ -81,7 +81,7 @@ service cloud.firestore {
 
 Each account's data lives in one document, `users/{uid}`. No one can read anyone else's.
 
-Community posts live in `community_posts`. Anyone can read them. A signed-in user can create a post only with their own `authorUid`, can update only `likes` and `comments`, and can delete only their own posts. **You must publish these updated rules in the Firebase console** (Firestore → Rules → Publish) before shared Community works on the live site. Until then, posts stay on each device.
+Community posts live in `community_posts`. Only signed-in users can read them. A signed-in user can create a post only with their own `authorUid`, can update only `likes` and `comments`, and can delete only their own posts. **You must publish these updated rules in the Firebase console** (Firestore → Rules → Publish) before shared Community works on the live site. Until then, posts stay on each device.
 
 Role badges (CEO / Owner, VP, Admin, Staff, Founding Tester, numbered Tester) are assigned in a separate document, `config/roles`, keyed by Firebase UID. The app never looks up roles by email, and it never ships personal emails in the client. Until you publish the updated rules above and add UIDs to `config/roles`, badges can still be previewed locally for testing, but they will not appear on a live account.
 
