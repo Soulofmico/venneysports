@@ -71,6 +71,21 @@ service cloud.firestore {
         && request.resource.data.comments is list && request.resource.data.comments.size() <= 200;
       allow delete: if request.auth != null && request.auth.uid == resource.data.authorUid;
     }
+    // Owner signup list (v22.8.2). Create-own only; no client reads, updates, or deletes.
+    // Document shape: signups/{uid} = { uid, username, email, createdAt, createdAtIso }.
+    // The owner reads and exports this collection in the Firebase console (console access bypasses these rules).
+    match /signups/{uid} {
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'email', 'createdAt', 'createdAtIso'])
+        && request.resource.data.uid is string && request.resource.data.uid.size() > 0 && request.resource.data.uid.size() <= 128
+        && request.resource.data.username is string && request.resource.data.username.size() <= 40
+        && request.resource.data.email is string && request.resource.data.email.size() <= 254
+        && request.resource.data.createdAt is number
+        && request.resource.data.createdAtIso is string && request.resource.data.createdAtIso.size() <= 40;
+      allow read, update, delete: if false;
+    }
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;
@@ -82,6 +97,8 @@ service cloud.firestore {
 Each account's data lives in one document, `users/{uid}`. No one can read anyone else's.
 
 Community posts live in `community_posts`. Only signed-in users can read them. A signed-in user can create a post only with their own `authorUid`, can update only `likes` and `comments`, and can delete only their own posts. **You must publish these updated rules in the Firebase console** (Firestore → Rules → Publish) before shared Community works on the live site. Until then, posts stay on each device.
+
+New accounts also create a document in `signups` (username, email, signup time, and account id). Clients can only create their own document; they cannot read, update, or delete the list. **You must publish these updated rules** before the signup list will fill in. You view and export the list in the Firebase console (see “New-account list and email alert” below).
 
 Role badges (CEO / Owner, VP, Admin, Staff, Founding Tester, numbered Tester) are assigned in a separate document, `config/roles`, keyed by Firebase UID. The app never looks up roles by email, and it never ships personal emails in the client. Until you publish the updated rules above and add UIDs to `config/roles`, badges can still be previewed locally for testing, but they will not appear on a live account.
 
@@ -176,6 +193,44 @@ Accounts switch on only when `apiKey`, `authDomain`, `projectId` and `appId` are
 - On a new or cleared device, signing in restores that username from your cloud account (the profile document, the Auth display name, and the account record).
 - While you are signed in, the Community **Display name** field is filled with your username, locked, and labeled "Uses your username; change it in Edit profile." New posts (saved on the device and in `community_posts`) always use that username as `name`, even if the field is edited in the page. Changing your username later only affects future posts; existing posts keep the name they were saved with.
 - If you are signed in but have not set a username, you must set one in Edit profile before posting. If you are signed out, the display name field stays editable for any local-only use.
+
+
+
+## New-account list and email alert (v22.8.2)
+
+When a new account is created (email/password sign-up, or a first-time Google sign-in), the app does two fire-and-forget things. A failure never blocks sign-up.
+
+### Signup list in Firestore (always attempted)
+
+The client creates `signups/{uid}` with `{ uid, username, email, createdAt, createdAtIso }`. `createdAt` is milliseconds since 1970-01-01 UTC; `createdAtIso` is the same instant as a UTC ISO-8601 string. Other app clients cannot read, update, or delete these documents. You read the running list in the Firebase console (console access is not limited by the client rules):
+
+1. Open the Firebase console and the `venneysports-6d774` project.
+2. Go to **Build → Firestore Database**.
+3. Open the `signups` collection.
+4. Sort by `createdAt` (or `createdAtIso`). Newest signups have the largest `createdAt`.
+5. To export a copy: use **Firestore → Import/Export** and follow Google's export steps, or copy from the document table. The console table, ordered by `createdAt`, is the live signup list.
+
+Accounts created before this release are not backfilled. Only new sign-ups from v22.8.2 onward appear.
+
+**You must publish the updated rules in section 5** (Firestore → Rules → Replace with the block in this guide → **Publish**). Until you do, signup writes are denied and the list stays empty. Sign-up itself still succeeds.
+
+Signup emails are stored only in this Firestore collection (and, if you turn email alerts on, in the alert message). They are never written to the public GitHub repository or to the GitHub Pages site files.
+
+### Email alert (optional, free — off until you add a key)
+
+Email uses [Web3Forms](https://web3forms.com) on the free plan (250 submissions per month, no billing, no credit card). The access key is public by design: it is an alias for your inbox, not a secret API key, and it is safe to ship in client-side code. The recipient is bound to the key in the Web3Forms dashboard, so the inbox address is not stored in the app.
+
+To turn email on:
+
+1. Go to https://web3forms.com and create a form using the VenneySports operations Gmail inbox (the same inbox used for owner alerts). Do not use a tester inbox or a personal inbox.
+2. Confirm the email Web3Forms sends to that inbox, then copy the access key.
+3. Paste the key into `src/auth_config.js` as `window.VS_SIGNUP_NOTIFY.accessKey` (or ask the bot to paste it and rebuild). Rebuild and deploy the app.
+4. Optional check: create a throwaway account, then look in the operations inbox (and spam) for a message titled "VenneySports new signup" with the username, email, and signup time.
+
+Until the key is set, the Firestore list still works (after you publish the rules) and no alert email is sent. Google Cloud Functions and the Trigger Email extension are not used; those would require the Blaze (billing) plan.
+
+Web3Forms can be abused the same way a published email address can (someone who sees the key can send mail to that inbox). The free plan includes spam protection. Restricting the key to this site's domain is a paid feature and is not used.
+
 
 ## What syncs
 - Bets (including parlay legs and bets added from the slip reader)
