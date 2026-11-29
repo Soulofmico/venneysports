@@ -334,6 +334,18 @@ Role badges (CEO / Owner, VP, Admin, Staff, Founding Tester, numbered Tester) ar
 3. Allowed `role` values: `owner`, `vp`, `admin`, `staff`, `founder`, `tester`. For `tester`, set `testerNum` to the tester number (1, 2, …).
 4. The CEO / Owner role also unlocks complimentary Veteran-tier access when the paywall is turned on. That privilege stays with the owner UID only. VP, Admin, Staff, Founding Tester and numbered Tester do not receive owner privileges.
 5. The VP badge cannot show on a real account until that person has signed up and you have added their UID as `role: "vp"`.
+6. Starting in v22.8.9, a signed-in user who has a role/badge can see a private **Your role** permission list on their own Account page and in Edit profile. That list describes what their role means (for the owner, this includes complimentary Veteran-tier access if the paywall is on). Users with no role do not see a permissions section. Nobody sees another person's permission list — Community profiles and Group Info still show only the public badge chips (CEO, VP, Admin, and so on). `config/roles` stays public-read so those badges can appear for signed-out and regular viewers. No Firestore rules change is required for this.
+
+## v22.8.9 (History nav, Following, faster group chat, change password)
+
+- **Bottom navigation** no longer includes History. The seven tabs are Home, Odds, Live, Add, Trends, Community, and More. History remains in the top-right menu and still opens the History page.
+- **Community → Following** sits between Feed and Groups. It filters the posts the feed already loaded, keeping only authors you follow (`listFollows` by your UID, with a short session cache). Your own posts are excluded. There is no new posts query and no rules change. Empty states: signed out ("Sign in to see posts from people you follow."); signed in with no follows ("Follow people to see their posts here"); follows but no posts yet ("No posts from people you follow yet.").
+- **Group chat** sends a message into the thread immediately (a sending state, then confirm or rollback). While a group chat is open, posts are listened to with `onSnapshot` (same collection as before); the listener is stopped when you leave Community or that chat. New messages update the thread instead of remounting the whole Community view. Independent work uses `Promise.all` where it is safe, invite counts are cached briefly, and `vsCommunityOpen` is not awaited on every group-chat render. This is meant to keep Spark-plan reads lower than refetching the thread on every send. No new dependencies and no rules change.
+- **Change password** is on Account (and in Edit profile when you have a password). Email/password cloud accounts reauthenticate with `EmailAuthProvider.credential` and `reauthenticateWithCredential`, then `updatePassword`, with a 10 second timeout and a busy state. Google-only accounts see "You signed in with Google. There is no password to change on this account." Local-only device accounts re-verify the current password against the stored hash and then store a new salted hash (`pbkdf2-sha256`, same as sign-up). Passwords are never logged or stored in plain text. The new password must be at least 8 characters (same as sign-up), must match the confirmation, and must differ from the current password.
+
+## v22.8.10 (settled slip payout)
+
+See [SLIP_UPLOAD.md](SLIP_UPLOAD.md). Settled FanDuel slips that show **WON ON FANDUEL** (or WON $X / Paid $X) are now recorded as a win with profit = payout − stake. This release does not change Firebase config or Firestore rules.
 
 ## 6. Paste the config into the app
 
