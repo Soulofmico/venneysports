@@ -6,16 +6,21 @@ Every date below comes from the real GitHub commit history of [`Soulofmico/venne
 
 | | |
 |---|---|
-| Total commits | **67** |
-| Releases on GitHub | **37** (v8 to v22.8.2) |
+| Total commits | **69** |
+| Releases on GitHub | **38** (v8 to v22.8.3) |
 | Day 1 (first commit) | Tue Nov 24, 2026 · 2:16 PM CST ([`093fa9e`](https://github.com/Soulofmico/venneysports/commit/093fa9eb2b436901709369f3f009afd4b4e8aabb)) |
-| Latest release | Sun Nov 29, 2026 · 3:21 AM CST ([`e02e3b6`](https://github.com/Soulofmico/venneysports/commit/e02e3b632286a8ba9c983261f0dd40827f3003bf)) |
+| Latest release | Sun Nov 29, 2026 · 3:38 AM CST ([`5d8bddc`](https://github.com/Soulofmico/venneysports/commit/5d8bddc4f622ad0c13c759862d84171c3c6abb3c)) |
 | Active days | 6 (Nov 24, Nov 25, Nov 26, Nov 27, Nov 28, Nov 29) |
-| Current live version | **v22.8.2** |
+| Current live version | **v22.8.3** |
 | Live app | https://soulofmico.github.io/venneysports/ |
-| Generated | Nov 29, 2026 · 3:21 AM CST |
+| Generated | Nov 29, 2026 · 3:38 AM CST |
 
 ## Releases (newest first)
+
+### v22.8.3 · Sun Nov 29, 2026 · 3:38 AM CST
+Bottom navigation labels no longer crowd each other. With eight tabs, the Community label could sit tight against Trends and More, especially when that tab was active (the active color made the word look heavier). All eight labels now share a slightly smaller even size (0.58rem at 430px and below, tighter on narrower phones), the same font weight when a tab is active or not, tighter letter-spacing, and equal flex columns with overflow clipped. Measured label boxes keep at least a 3px gap at 320, 360, 375, 390, 430 and 1280 widths, with Community active and inactive. Icons, theme, and the rest of the app are unchanged. Firebase web config unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. Tests: headless Chromium at those six widths, The Odds API blocked (0 credits), 30/30 gap and active-state checks.
+
+Commit [`5d8bddc`](https://github.com/Soulofmico/venneysports/commit/5d8bddc4f622ad0c13c759862d84171c3c6abb3c) · _v22.8.3: space out bottom nav labels so Community does not crowd Trends or More_
 
 ### v22.8.2 · Sun Nov 29, 2026 · 3:21 AM CST
 New-account alerts and a running signup list, a Community tab in the bottom bar, and the white ring around the corner role badge removed. When a new account is created (email/password sign-up or a first-time Google sign-in), the app writes a fire-and-forget record to Firestore, signups/{uid}, with username, email, createdAt (milliseconds) and createdAtIso (UTC). Clients can only create their own document; they cannot read, update, or delete the list. The owner views and exports the list in the Firebase console, ordered by createdAt. Signup emails are not written to the public GitHub repository or the Pages site. If a public Web3Forms access key is set, the app also sends a free email alert (250/month, no billing) whose body says a new person signed up for the VenneySports app and includes the username, email, and signup time in US Central Time. The recipient is bound to the key in the Web3Forms dashboard, so the inbox address is not stored in the app. Until that key is pasted into the signup-notify config, email alerts stay off and the Firestore list still works once the updated rules are published. A failure of the list write or the email never blocks sign-up. Existing sign-ins and returning Google accounts do not add a second record. The setup guide (docs/ACCOUNTS_SETUP.md) has the complete merged Firestore rules (users/{uid}, public-read config/roles, community_posts, and the new signups/{uid} create-own rule) and the steps to read the list and turn email on. Those rules must be published in the Firebase console before the signup list will fill in. Community is now a tab in the bottom navigation (Home, Odds, Live, Add, History, Trends, Community, More), using the same icon and label style as the other tabs and the same chat icon already used in the menu. The existing menu, Home “See all” / “Open Community”, and in-app links still work. Spacing tightens evenly on narrow screens so all eight tabs stay on one row at 320, 390×844, and 1280×800 without wrapping or overflowing. The white outline on the role-badge overlay at the bottom-right of avatars (the 2px #f5f3ff border) is removed; the badge image, size, and position are unchanged, and the dark theme separator around the mark is kept. Firebase web config unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. The 21+ gate, splits disclaimer, midnight-purple theme, not-a-gambling-site banner and helplines are unchanged. Tests: headless Chromium at 320, 390×844 and 1280×800 with a simulated auth adapter, The Odds API blocked (0 credits). New signup-notify checks 27/27 (one signups document and one relay call on email sign-up, exact field shape and SoulOfMico username, email body names the VenneySports app with Central Time, sign-in does not write again, an empty key writes the list and sends no email, save or relay failures and a hanging list write do not block sign-up, a first-time Google account is recorded with no Google full name as the username, a returning Google sign-in is not). New Community-tab and badge checks 24/24 (tab present, click opens Community with the active state, existing menu entry remains, nav stays a single row with no overflow at 320 / 390 / 1280, the corner badge is present with no white border or outline).
@@ -301,6 +306,8 @@ These builds were made on Day 1 before the repository existed. Times are the sav
 | 65 | Sun Nov 29, 2026 · 3:10 AM CST | [`c2a46ca`](https://github.com/Soulofmico/venneysports/commit/c2a46ca08ae6edb0adc922548f1e6feaf7320efc) | v22.8.1: lock community display name to the account username |
 | 66 | Sun Nov 29, 2026 · 3:10 AM CST | [`9b21f5e`](https://github.com/Soulofmico/venneysports/commit/9b21f5e35b366c2bdabddf818044a3548f8147c4) | changelog: v22.8.1 lock community display name to the account username |
 | 67 | Sun Nov 29, 2026 · 3:21 AM CST | [`e02e3b6`](https://github.com/Soulofmico/venneysports/commit/e02e3b632286a8ba9c983261f0dd40827f3003bf) | v22.8.2: signup list and email alert, Community tab, remove badge white ring |
+| 68 | Sun Nov 29, 2026 · 3:21 AM CST | [`fecf079`](https://github.com/Soulofmico/venneysports/commit/fecf0794666b29ae509b50ea2bcdecf057d130ff) | changelog: v22.8.2 signup list and email alert, Community tab, badge ring |
+| 69 | Sun Nov 29, 2026 · 3:38 AM CST | [`5d8bddc`](https://github.com/Soulofmico/venneysports/commit/5d8bddc4f622ad0c13c759862d84171c3c6abb3c) | v22.8.3: space out bottom nav labels so Community does not crowd Trends or More |
 
 ---
-Source: GitHub API commit list for `main`, fetched Nov 29, 2026 3:21 AM CST. Each SHA links to the commit on GitHub.
+Source: GitHub API commit list for `main`, fetched Nov 29, 2026 3:38 AM CST. Each SHA links to the commit on GitHub.
