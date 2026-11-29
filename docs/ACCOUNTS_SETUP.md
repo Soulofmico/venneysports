@@ -52,28 +52,97 @@ service cloud.firestore {
       allow write: if false;
     }
     // Shared community feed (v22.8). Signed-in read. Create only as yourself; update likes/comments only; delete only by the author.
+    // Optional groupId (v22.8.5): when present, the author must be a member of community_groups/{groupId}.
     match /community_posts/{postId} {
       allow read: if request.auth != null;
       allow create: if request.auth != null
         && request.resource.data.authorUid == request.auth.uid
         && request.resource.data.id == postId
         && request.resource.data.keys().hasAll(['id', 'name', 'text', 'sport', 'bet', 'at', 'authorUid', 'likes', 'comments'])
+        && request.resource.data.keys().hasOnly(['id', 'name', 'text', 'sport', 'bet', 'at', 'authorUid', 'likes', 'comments', 'groupId'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.text is string && request.resource.data.text.size() <= 2000
         && request.resource.data.sport is string && request.resource.data.sport.size() <= 40
         && request.resource.data.authorUid is string && request.resource.data.authorUid.size() > 0 && request.resource.data.authorUid.size() <= 128
         && request.resource.data.at is number
         && request.resource.data.likes is list && request.resource.data.likes.size() <= 500
-        && request.resource.data.comments is list && request.resource.data.comments.size() <= 200;
+        && request.resource.data.comments is list && request.resource.data.comments.size() <= 200
+        && (
+          !request.resource.data.keys().hasAny(['groupId'])
+          || (
+            request.resource.data.groupId is string
+            && request.resource.data.groupId.size() > 0
+            && request.resource.data.groupId.size() <= 128
+            && exists(/databases/$(database)/documents/community_groups/$(request.resource.data.groupId))
+            && get(/databases/$(database)/documents/community_groups/$(request.resource.data.groupId)).data.members.hasAny([request.auth.uid])
+          )
+        );
       allow update: if request.auth != null
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'comments'])
         && request.resource.data.likes is list && request.resource.data.likes.size() <= 500
         && request.resource.data.comments is list && request.resource.data.comments.size() <= 200;
       allow delete: if request.auth != null && request.auth.uid == resource.data.authorUid;
     }
-    // Owner signup list (v22.8.2). Create-own only; no client reads, updates, or deletes.
+    // Community groups (v22.8.5). Signed-in read. Create as owner with yourself as the only member.
+    // Update members/memberCount only: join adds only yourself, leave removes only yourself (owner cannot leave).
+    // Delete only by the owner. No emails, phones, or other PII. members capped at 200.
+    // Document shape: community_groups/{groupId} = { id, name, description, ownerUid, createdAt, members, memberCount }.
+    match /community_groups/{groupId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.id == groupId
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['id', 'name', 'description', 'ownerUid', 'createdAt', 'members', 'memberCount'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.description is string && request.resource.data.description.size() <= 200
+        && request.resource.data.ownerUid is string && request.resource.data.ownerUid.size() > 0 && request.resource.data.ownerUid.size() <= 128
+        && request.resource.data.createdAt is number
+        && request.resource.data.members is list
+        && request.resource.data.members.size() == 1
+        && request.resource.data.members[0] == request.auth.uid
+        && request.resource.data.memberCount == 1;
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount'])
+        && request.resource.data.members is list
+        && request.resource.data.members.size() <= 200
+        && request.resource.data.memberCount is number
+        && request.resource.data.memberCount == request.resource.data.members.size()
+        && (
+          (
+            request.resource.data.members.hasAll(resource.data.members)
+            && request.resource.data.members.size() == resource.data.members.size() + 1
+            && request.resource.data.members.hasAny([request.auth.uid])
+            && !resource.data.members.hasAny([request.auth.uid])
+          )
+          || (
+            resource.data.members.hasAll(request.resource.data.members)
+            && request.resource.data.members.size() == resource.data.members.size() - 1
+            && resource.data.members.hasAny([request.auth.uid])
+            && !request.resource.data.members.hasAny([request.auth.uid])
+            && resource.data.ownerUid != request.auth.uid
+          )
+        );
+      allow delete: if request.auth != null && request.auth.uid == resource.data.ownerUid;
+    }
+    // Follows (v22.8.5). Signed-in read. Create only as yourself, no self-follow. Delete only by the follower. No updates. No PII.
+    // Document shape: follows/{followerUid_followedUid} = { followerUid, followedUid, createdAt }.
+    match /follows/{followId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.followerUid == request.auth.uid
+        && request.resource.data.followedUid is string
+        && request.resource.data.followedUid.size() > 0
+        && request.resource.data.followedUid.size() <= 128
+        && request.resource.data.followerUid != request.resource.data.followedUid
+        && followId == request.resource.data.followerUid + '_' + request.resource.data.followedUid
+        && request.resource.data.keys().hasOnly(['followerUid', 'followedUid', 'createdAt'])
+        && request.resource.data.createdAt is number;
+      allow update: if false;
+      allow delete: if request.auth != null && request.auth.uid == resource.data.followerUid;
+    }
+    // Owner signup list (v22.8.2). Create-own only. The owner UID may read the list from a signed-in client; no client updates or deletes.
     // Document shape: signups/{uid} = { uid, username, email, createdAt, createdAtIso }.
-    // The owner reads and exports this collection in the Firebase console (console access bypasses these rules).
+    // The owner can also read and export this collection in the Firebase console (console access bypasses these rules).
     match /signups/{uid} {
       allow create: if request.auth != null
         && request.auth.uid == uid
@@ -84,7 +153,8 @@ service cloud.firestore {
         && request.resource.data.email is string && request.resource.data.email.size() <= 254
         && request.resource.data.createdAt is number
         && request.resource.data.createdAtIso is string && request.resource.data.createdAtIso.size() <= 40;
-      allow read, update, delete: if false;
+      allow read: if request.auth != null && request.auth.uid == 'KrCbOnCzNjTBSHfkJGGBkHvmM9W2';
+      allow update, delete: if false;
     }
     // Everything else is closed.
     match /{document=**} {
@@ -96,9 +166,13 @@ service cloud.firestore {
 
 Each account's data lives in one document, `users/{uid}`. No one can read anyone else's.
 
-Community posts live in `community_posts`. Only signed-in users can read them. A signed-in user can create a post only with their own `authorUid`, can update only `likes` and `comments`, and can delete only their own posts. **You must publish these updated rules in the Firebase console** (Firestore → Rules → Publish) before shared Community works on the live site. Until then, posts stay on each device.
+Community posts live in `community_posts`. Only signed-in users can read them. A signed-in user can create a post only with their own `authorUid`, can update only `likes` and `comments`, and can delete only their own posts. A post may include an optional `groupId`; when it does, the author must already be a member of that group. Group posts do not appear on the main Community feed.
 
-New accounts also create a document in `signups` (username, email, signup time, and account id). Clients can only create their own document; they cannot read, update, or delete the list. **You must publish these updated rules** before the signup list will fill in. You view and export the list in the Firebase console (see “New-account list and email alert” below).
+Community groups live in `community_groups` (name up to 40 characters, description up to 200, owner, member UIDs capped at 200, member count). Only signed-in users can read them. A signed-in user can create a group as the owner with themselves as the first member, join or leave by adding or removing only their own UID (the owner cannot leave and should delete the group instead), and delete a group only if they own it. Follows live in `follows/{followerUid_followedUid}` (follower UID, followed UID, created time). Only signed-in users can read them; you can create a follow only as yourself (no self-follow) and delete only your own follow. New group and follow documents store UIDs and display names only — no emails, phone numbers, or other personal information.
+
+**You must publish these updated rules in the Firebase console** (Firestore → Rules → Publish) before shared Community, groups, follows, and the signup list work on the live site. Until then, main-feed posts stay on each device, and group or follow writes are denied (the app shows a short message that the rules need to be published).
+
+New accounts also create a document in `signups` (username, email, signup time, and account id). Clients can only create their own document; they cannot update or delete the list. The owner account listed in the rules may read the list when signed in. You can also view and export the list in the Firebase console (see “New-account list and email alert” below).
 
 Role badges (CEO / Owner, VP, Admin, Staff, Founding Tester, numbered Tester) are assigned in a separate document, `config/roles`, keyed by Firebase UID. The app never looks up roles by email, and it never ships personal emails in the client. Until you publish the updated rules above and add UIDs to `config/roles`, badges can still be previewed locally for testing, but they will not appear on a live account.
 
@@ -202,7 +276,7 @@ When a new account is created (email/password sign-up, or a first-time Google si
 
 ### Signup list in Firestore (always attempted)
 
-The client creates `signups/{uid}` with `{ uid, username, email, createdAt, createdAtIso }`. `createdAt` is milliseconds since 1970-01-01 UTC; `createdAtIso` is the same instant as a UTC ISO-8601 string. Other app clients cannot read, update, or delete these documents. You read the running list in the Firebase console (console access is not limited by the client rules):
+The client creates `signups/{uid}` with `{ uid, username, email, createdAt, createdAtIso }`. `createdAt` is milliseconds since 1970-01-01 UTC; `createdAtIso` is the same instant as a UTC ISO-8601 string. Other app clients cannot update or delete these documents. The owner UID in the published rules may read them when signed in. You can also read the running list in the Firebase console (console access is not limited by the client rules):
 
 1. Open the Firebase console and the `venneysports-6d774` project.
 2. Go to **Build → Firestore Database**.

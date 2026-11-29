@@ -6,16 +6,21 @@ Every date below comes from the real GitHub commit history of [`Soulofmico/venne
 
 | | |
 |---|---|
-| Total commits | **71** |
-| Releases on GitHub | **39** (v8 to v22.8.4) |
+| Total commits | **73** |
+| Releases on GitHub | **40** (v8 to v22.8.5) |
 | Day 1 (first commit) | Tue Nov 24, 2026 · 2:16 PM CST ([`093fa9e`](https://github.com/Soulofmico/venneysports/commit/093fa9eb2b436901709369f3f009afd4b4e8aabb)) |
-| Latest release | Sun Nov 29, 2026 · 3:42 AM CST ([`e279641`](https://github.com/Soulofmico/venneysports/commit/e279641923f6d53be5aac89f92903cf364465f1c)) |
+| Latest release | Sun Nov 29, 2026 · 4:08 AM CST ([`2ce5088`](https://github.com/Soulofmico/venneysports/commit/2ce5088dab259946deedc674f58b7b270d439ef4)) |
 | Active days | 6 (Nov 24, Nov 25, Nov 26, Nov 27, Nov 28, Nov 29) |
-| Current live version | **v22.8.4** |
+| Current live version | **v22.8.5** |
 | Live app | https://soulofmico.github.io/venneysports/ |
-| Generated | Nov 29, 2026 · 3:42 AM CST |
+| Generated | Nov 29, 2026 · 4:08 AM CST |
 
 ## Releases (newest first)
+
+### v22.8.5 · Sun Nov 29, 2026 · 4:08 AM CST
+Community now has Groups and Follow. Signed-in users can create a group (name up to 40 characters, description up to 200), join or leave, and post inside a group they have joined. Group posts are visible to signed-in users and stay off the main Community feed. Tapping a name or avatar opens a small profile with the display name, existing role badge, followers and following counts, and a Follow or Unfollow button (you cannot follow yourself). Groups are stored in Firestore community_groups and follows in follows/{followerUid_followedUid}; group posts reuse community_posts with an optional groupId. New documents store UIDs and display names only — no emails, phone numbers, or other personal information. The existing Community feed, locked username, role badges, and eight-tab navigation are unchanged. The Group bets page is separate and untouched. These features will not write in the cloud until the updated Firestore rules in docs/ACCOUNTS_SETUP.md are published in the Firebase console; the app shows a short message if a write is denied for that reason. Firebase web config unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. Tests: headless Chromium at 360, 390 and 1280 with a simulated Firestore adapter, The Odds API blocked (0 credits). New Groups and Follow checks 31/31. Existing community 14/14, signup-notify 27/27, Community-tab and badge 24/24, nav-gap 30/30.
+
+Commit [`2ce5088`](https://github.com/Soulofmico/venneysports/commit/2ce5088dab259946deedc674f58b7b270d439ef4) · _v22.8.5: add Community groups and follow_
 
 ### v22.8.4 · Sun Nov 29, 2026 · 3:42 AM CST
 New-account email alerts are now on. A public Web3Forms key is configured, so when a new account is created the operations inbox gets a message titled "New VenneySports signup" that says a new person signed up for the VenneySports app and includes the username, email, and signup time in US Central Time. The key is public by design (an alias for the inbox, not a secret) and no recipient address is stored in the app. The fire-and-forget Firestore signups/{uid} list and the rest of the signup path are unchanged; email or list failures still never block sign-up. The setup guide notes that the public Web3Forms key is configured. Firebase web config unchanged. PAYWALL_ENABLED and REQUIRE_LOGIN stay false. Tests: headless Chromium with a simulated auth adapter, The Odds API blocked (0 credits). Existing signup-notify checks 27/27.
@@ -315,6 +320,8 @@ These builds were made on Day 1 before the repository existed. Times are the sav
 | 69 | Sun Nov 29, 2026 · 3:38 AM CST | [`5d8bddc`](https://github.com/Soulofmico/venneysports/commit/5d8bddc4f622ad0c13c759862d84171c3c6abb3c) | v22.8.3: space out bottom nav labels so Community does not crowd Trends or More |
 | 70 | Sun Nov 29, 2026 · 3:38 AM CST | [`b6162d2`](https://github.com/Soulofmico/venneysports/commit/b6162d2f07046bc7baf660c04c43bc68c8ae00ad) | changelog: v22.8.3 space out bottom nav labels |
 | 71 | Sun Nov 29, 2026 · 3:42 AM CST | [`e279641`](https://github.com/Soulofmico/venneysports/commit/e279641923f6d53be5aac89f92903cf364465f1c) | v22.8.4: turn on new-account email alerts with the public Web3Forms key |
+| 72 | Sun Nov 29, 2026 · 3:42 AM CST | [`25d8bab`](https://github.com/Soulofmico/venneysports/commit/25d8bab1520522301bb6084a243b7704badfd2e6) | changelog: v22.8.4 public Web3Forms key configured for signup alerts |
+| 73 | Sun Nov 29, 2026 · 4:08 AM CST | [`2ce5088`](https://github.com/Soulofmico/venneysports/commit/2ce5088dab259946deedc674f58b7b270d439ef4) | v22.8.5: add Community groups and follow |
 
 ---
-Source: GitHub API commit list for `main`, fetched Nov 29, 2026 3:42 AM CST. Each SHA links to the commit on GitHub.
+Source: GitHub API commit list for `main`, fetched Nov 29, 2026 4:08 AM CST. Each SHA links to the commit on GitHub.
