@@ -170,6 +170,13 @@ Accounts switch on only when `apiKey`, `authDomain`, `projectId` and `appId` are
 - Display names on posts keep capital letters exactly as typed, and the same language check as usernames applies ("Username not allowed").
 - The in-app Privacy Policy now states that signed-in Community posts are stored in Firebase and visible to other signed-in users.
 
+
+## Community display name (v22.8.1)
+- The username you enter at sign-up is the permanent default username for that account. It stays exactly as typed (including capital letters) until you change it in **Edit profile**. Signing in, refreshing the page, or switching accounts does not overwrite, reset, or replace it with a fallback name.
+- On a new or cleared device, signing in restores that username from your cloud account (the profile document, the Auth display name, and the account record).
+- While you are signed in, the Community **Display name** field is filled with your username, locked, and labeled "Uses your username; change it in Edit profile." New posts (saved on the device and in `community_posts`) always use that username as `name`, even if the field is edited in the page. Changing your username later only affects future posts; existing posts keep the name they were saved with.
+- If you are signed in but have not set a username, you must set one in Edit profile before posting. If you are signed out, the display name field stays editable for any local-only use.
+
 ## What syncs
 - Bets (including parlay legs and bets added from the slip reader)
 - Starting bankroll, unit size, goal, bankroll ledger, risk limits, sportsbooks list
