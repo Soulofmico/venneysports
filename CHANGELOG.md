@@ -6,13 +6,14 @@ Every date below comes from the real GitHub commit history of [`Soulofmico/venne
 
 | | |
 |---|---|
-| Total commits | **101** |
-| Releases on GitHub | **59** (v8 to v22.8.63) |
+| Total commits | **104** |
+| Releases on GitHub | **60** (v8 to v22.8.64) |
 | Day 1 (first commit) | Tue Nov 24, 2026 · 2:16 PM CST ([`093fa9e`](https://github.com/Soulofmico/venneysports/commit/093fa9eb2b436901709369f3f009afd4b4e8aabb)) |
-| Latest release | Fri Dec 4, 2026 · 2:57 PM CST ([`32d013a`](https://github.com/Soulofmico/venneysports/commit/32d013a6a538397d5793b6b4f8b749977aba2fb7)) |
+| Latest release | Fri Dec 4, 2026 · 3:55 PM CST ([`a76a511`](https://github.com/Soulofmico/venneysports/commit/a76a51145855dfc57b61515e6fcb8ecd7f10a802)) |
 | Active days | 8 (Nov 24, Nov 25, Nov 26, Nov 27, Nov 28, Nov 29, Dec 3, Dec 4) |
-| Current live version | **v22.8.63** |
-| v22.8.63 | **live** ([`32d013a`](https://github.com/Soulofmico/venneysports/commit/32d013a6a538397d5793b6b4f8b749977aba2fb7), Fri Dec 4, 2:57 PM CST; live-verified 2:58 PM CST on all four GitHub Pages IPs; index.html md5 `abe5bd28f732e1345e21dd225632e827`, 2,137,598 bytes; hosting only) |
+| Current live version | **v22.8.64** |
+| v22.8.64 | **live** ([`a76a511`](https://github.com/Soulofmico/venneysports/commit/a76a51145855dfc57b61515e6fcb8ecd7f10a802), Fri Dec 4, 3:55 PM CST; live-verified 3:59 PM CST on all four GitHub Pages IPs; index.html md5 `66e08047bfc0da247deb878927ab65eb`, 2,140,241 bytes; hosting only) |
+| v22.8.63 | shipped, replaced by v22.8.64 ([`32d013a`](https://github.com/Soulofmico/venneysports/commit/32d013a6a538397d5793b6b4f8b749977aba2fb7), Fri Dec 4, 2:57 PM CST; live-verified 2:58 PM CST on all four GitHub Pages IPs; index.html md5 `abe5bd28f732e1345e21dd225632e827`, 2,137,598 bytes; hosting only) |
 | v22.8.62 | shipped, replaced by v22.8.63 ([`33bd50f`](https://github.com/Soulofmico/venneysports/commit/33bd50f2b4ec8b1beb34dd20a23208eb2310cbfe), Fri Dec 4, 1:22 PM CST; live-verified 1:24 PM CST; index.html md5 `2c6be298cb1d0a4b7ea4451125b6e7ed`, 2,137,546 bytes; hosting only. A corrupted first upload `c71261f` was live about 1:13 to 1:24 PM CST) |
 | v22.8.61 | shipped, replaced by v22.8.62 ([`08f17ad`](https://github.com/Soulofmico/venneysports/commit/08f17adc9659389803997ac9239d62fb29977651), Fri Dec 4, 8:34 AM CST; live-verified 8:37 AM CST; index.html md5 `ff540248f99e63eddc7d78f098609122`, 2,124,223 bytes; hosting only) |
 | v22.8.60 launch candidate | **superseded by v22.8.61, not deployed** (index.html md5 `5eeaf95546e12ced25b9b7f3b375db32`, 2,116,327 bytes) |
@@ -68,7 +69,10 @@ Every date below comes from the real GitHub commit history of [`Soulofmico/venne
 
 ## Releases (newest first)
 
-### v22.8.63 · LIVE · shipped Fri Dec 4, 2026 · 2:57 PM CST · 32d013a
+### v22.8.64 · LIVE · shipped Fri Dec 4, 2026 · 3:55 PM CST · a76a511
+v22.8.64 shipped live on Fri Dec 4, 2026 at 3:55 PM CST (index.html commit a76a511 on main; VenneySports.html 8d992e0; versioned copy v22_8_64.html 7a7eb8a). Live bytes were re-checked at 3:59 PM CST on https://venneysports.com/ , /index.html, /VenneySports.html and /v22_8_64.html (md5 66e08047bfc0da247deb878927ab65eb on all four GitHub Pages IPs); the scripts parse, the page loads with no errors, and a saved bet is still there after a reload. Hosting only. Cleared by the security agent before release. In plain words: the app can no longer wipe your saved bets while it is starting up or syncing. Three safety checks were added: (1) the app does not read from or write to the cloud until it has fully loaded, (2) it will never write an empty bet list over saved bets unless you cleared them yourself, and (3) a bet is only treated as deleted when you really deleted it. Those deletes are kept in a new list (vs_sync_del, capped at 500 entries) so other devices know about them. Files changed: src/app1.js, src/app2.js, src/app19.js and build.py. No rules, terms, flags, invite settings or functions changed. Built from v22.8.63 (md5 abe5bd28f732e1345e21dd225632e827). index.html md5 66e08047bfc0da247deb878927ab65eb, 2,140,241 bytes (index.html, VenneySports.html and v22_8_64.html are identical).
+
+### v22.8.63 · shipped Fri Dec 4, 2026 · 2:57 PM CST · 32d013a · replaced by v22.8.64
 v22.8.63 shipped live on Fri Dec 4, 2026 at 2:57 PM CST (commit 32d013a on main; VenneySports.html 428902c; versioned copy v22_8_63.html be4088b). Live bytes were re-checked at 2:58 PM CST on https://venneysports.com/ , /index.html, /VenneySports.html and /v22_8_63.html (md5 abe5bd28f732e1345e21dd225632e827 on all four GitHub Pages IPs); the main script parses and the page loads with no errors. Hosting only. Built from v22.8.62 (index.html md5 2c6be298cb1d0a4b7ea4451125b6e7ed, 2,137,546 bytes). Built index.html md5 abe5bd28f732e1345e21dd225632e827, 2,137,598 bytes (index.html, VenneySports.html, and v22_8_63.html are identical). It fixes the bug where saved bets and slips disappeared after the app was closed or reloaded. Since v22.8.25 (which moved app start-up to the end of the page), one old start-up step in app12.js ran BEFORE the saved data was loaded. It wrote the empty default tracker back over the saved bets on every page load, so a bet saved in a session was gone the next time the app opened. Saving itself always worked (the bet showed up until the next reload). Signed-in accounts were hit as well: the sync saw the bets missing on this device and wrote that to the cloud copy, so cloud bets can also have been removed. The fix makes that step run only when the data has already been loaded. Tested on an iPhone-size screen, signed out and signed in (mock cloud): manual bet, a settled slip dated yesterday through the slip-upload review and Save Bet, Track this bet from the odds board, and a parlay in My Parlays. All persist across three reloads, and a new device restores them from the cloud. New regression test v22_8_63_save_persist_test.js (fails on v22.8.62, passes on v22.8.63). No rules, terms (TERMS_VERSION 2026-12-03), flags or invite settings changed. index.html md5 abe5bd28f732e1345e21dd225632e827, 2,137,598 bytes.
 
 ### v22.8.62 · shipped Fri Dec 4, 2026 · 1:22 PM CST · 33bd50f · replaced by v22.8.63
@@ -648,6 +652,9 @@ These builds were made on Day 1 before the repository existed. Times are the sav
 | 99 | Fri Dec 4, 2026 · 8:34 AM CST | [`08f17ad`](https://github.com/Soulofmico/venneysports/commit/08f17adc9659389803997ac9239d62fb29977651) | v22.8.61: report investigation notices, in-app password change, group slip share (md5 ff540248, security-cleared, hosting only) |
 | 100 | Fri Dec 4, 2026 · 1:22 PM CST | [`33bd50f`](https://github.com/Soulofmico/venneysports/commit/33bd50f2b4ec8b1beb34dd20a23208eb2310cbfe) | v22.8.62: DMCA designated agent, Add to Home Screen guide, pre-beta layout fixes (md5 2c6be298, security-cleared, hosting only) |
 | 101 | Fri Dec 4, 2026 · 2:57 PM CST | [`32d013a`](https://github.com/Soulofmico/venneysports/commit/32d013a6a538397d5793b6b4f8b749977aba2fb7) | v22.8.63: stop bets being wiped on reload (md5 abe5bd28, security-cleared, hosting only) |
+| 102 | Fri Dec 4, 2026 · 3:54 PM CST | [`7a7eb8a`](https://github.com/Soulofmico/venneysports/commit/7a7eb8a805034c58a9ab5d33925683b6d8bcd75f) | v22.8.64: add v22_8_64.html (security-cleared 66e08047) |
+| 103 | Fri Dec 4, 2026 · 3:55 PM CST | [`a76a511`](https://github.com/Soulofmico/venneysports/commit/a76a51145855dfc57b61515e6fcb8ecd7f10a802) | v22.8.64: index.html (security-cleared 66e08047) |
+| 104 | Fri Dec 4, 2026 · 3:56 PM CST | [`8d992e0`](https://github.com/Soulofmico/venneysports/commit/8d992e0f16028518185ce77e5e17114693bcc0d9) | v22.8.64: VenneySports.html (security-cleared 66e08047) |
 
 ---
-Source: GitHub API commit list for `main`, fetched Dec 4, 2026 3:02 PM CST. Each SHA links to the commit on GitHub.
+Source: GitHub API commit list for `main`, fetched Dec 4, 2026 4:01 PM CST. Each SHA links to the commit on GitHub.
