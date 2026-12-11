@@ -63,11 +63,15 @@ table:first-of-type td:first-child{white-space:nowrap;width:1%;color:#6b5b8a;pad
 </tr>
 <tr>
 <td>Current live version</td>
-<td><strong>v22.8.85</strong></td>
+<td><strong>v22.8.86</strong></td>
+</tr>
+<tr>
+<td>v22.8.86</td>
+<td><strong>live</strong> (Fri Dec 11, ~8:42 AM CST; security-cleared hosting-only; owner go "Go" 8:40 AM CT; live-verified on <code>/</code>, <code>index.html</code>, <code>VenneySports.html</code> and <code>v22_8_86.html</code>; SHAs: <code>v22_8_86.html</code> <a href="https://github.com/Soulofmico/venneysports/commit/a074edffe4c9f480ce2554f688a9593264ea922c"><code>a074edff</code></a>, <code>VenneySports.html</code> <a href="https://github.com/Soulofmico/venneysports/commit/811290a101c6dd9d162d651e21c013b52d638761"><code>811290a1</code></a>, <code>index.html</code> <a href="https://github.com/Soulofmico/venneysports/commit/8cb5eb364f5447c5e89fedca281aac3f99304962"><code>8cb5eb36</code></a>; md5 <code>c454172bcc20e0c5a0bf4c280660ef9b</code>, 2,285,944 bytes; built on live v22.8.85 <code>59606ddd…</code>, which is the rollback; <code>/v22_8_85.html</code> kept <code>59606ddd…</code>; no Firestore rules change, no functions change, no new hosts or keys; replaces v22.8.85)</td>
 </tr>
 <tr>
 <td>v22.8.85</td>
-<td><strong>live</strong> (Thu Dec 10, ~2:18 AM CST; security-cleared hosting-only; owner go "Put it live after checks" 2:14 AM CT; live-verified on <code>/</code>, <code>index.html</code>, <code>VenneySports.html</code> and <code>v22_8_85.html</code>; SHAs: <code>v22_8_85.html</code> <a href="https://github.com/Soulofmico/venneysports/commit/22d46ec1017ea6c1b8200406cf9b7af470b2e839"><code>22d46ec1</code></a>, <code>VenneySports.html</code> <a href="https://github.com/Soulofmico/venneysports/commit/138019c3bce825aed9b16639a9e994e39f93215c"><code>138019c3</code></a>, <code>index.html</code> <a href="https://github.com/Soulofmico/venneysports/commit/18c80f7cb3c7797c24faf7dc3cb8427e47fd5ebb"><code>18c80f7c</code></a>; md5 <code>59606ddd4769b19aec68974cf30273f2</code>, 2,276,534 bytes; built on live v22.8.84 <code>73ad4a2f…</code>, which is the rollback; <code>/v22_8_84.html</code> kept <code>73ad4a2f…</code>; no Firestore rules change, no functions change, no new hosts or keys; replaces v22.8.84)</td>
+<td><strong>replaced by v22.8.86</strong> (Thu Dec 10, ~2:18 AM CST; security-cleared hosting-only; owner go "Put it live after checks" 2:14 AM CT; live-verified on <code>/</code>, <code>index.html</code>, <code>VenneySports.html</code> and <code>v22_8_85.html</code>; SHAs: <code>v22_8_85.html</code> <a href="https://github.com/Soulofmico/venneysports/commit/22d46ec1017ea6c1b8200406cf9b7af470b2e839"><code>22d46ec1</code></a>, <code>VenneySports.html</code> <a href="https://github.com/Soulofmico/venneysports/commit/138019c3bce825aed9b16639a9e994e39f93215c"><code>138019c3</code></a>, <code>index.html</code> <a href="https://github.com/Soulofmico/venneysports/commit/18c80f7cb3c7797c24faf7dc3cb8427e47fd5ebb"><code>18c80f7c</code></a>; md5 <code>59606ddd4769b19aec68974cf30273f2</code>, 2,276,534 bytes; built on live v22.8.84 <code>73ad4a2f…</code>, which is the rollback; <code>/v22_8_84.html</code> kept <code>73ad4a2f…</code>; no Firestore rules change, no functions change, no new hosts or keys; replaces v22.8.84)</td>
 </tr>
 <tr>
 <td>v22.8.84</td>
@@ -357,7 +361,30 @@ table:first-of-type td:first-child{white-space:nowrap;width:1%;color:#6b5b8a;pad
 </tbody>
 </table>
 <h2>Releases (newest first)</h2>
-<h3>v22.8.85 · LIVE · shipped Thu Dec 10, 2026 · ~2:18 AM CST</h3>
+<h3>v22.8.86 · LIVE · shipped Fri Dec 11, 2026 · ~8:42 AM CST</h3>
+<p>v22.8.86 is LIVE. It adds period breakdowns to the Trends page for all 5 Trends sports and fixes how 1st period, 1st quarter and 1st half bets are graded. The new data comes from ESPN's free period scores, which the app already uses, and spends no Odds API credits.</p>
+<ul>
+<li><strong>Period breakdowns (Trends):</strong> each matchup gets a new tap-to-open dropdown, right after Pace, with a one-line summary. It loads only when opened.</li>
+<ul>
+<li><strong>NHL: 1st Period Breakdown.</strong> Goals scored, allowed and combined 1st period total per game for each team, the matchup's average 1st period total, each team's 1st period Over 1.5 and Over 0.5 records, and a home / road split.</li>
+<li><strong>NBA, NFL and college football: 1st Quarter &amp; 1st Half Breakdown.</strong> The same scored, allowed and combined numbers for the 1st quarter and the 1st half, plus a home / road split.</li>
+<li><strong>College basketball: 1st Half Breakdown</strong> (college basketball plays halves, not quarters).</li>
+<li>Based on each team's last 5 games. Overtime is never counted. Offline, the dropdown says it needs a connection, and teams without period scores show "No games found" instead of blank numbers.</li>
+<li>NFL and college football were checked with automated tests. There were no NFL or college football games on the Dec 11 slate to check in the browser. NHL, NBA and college basketball were checked on the Dec 11 slate at phone size.</li>
+</ul>
+<li><strong>NHL "Total 6.5+" tag:</strong> NHL matchups show a "Total 6.5+" tag when the full-game total is 6.5 or higher. When it shows, the 1st Period Breakdown adds a short note that some bettors use 6.5+ games as a starting point when researching 1st period Over 1.5. It's research context, not a pick.</li>
+<li><strong>Period bet grading fix:</strong> bets written like "1st period Over 1.5", "1P Over 1.5", "1Q Over 54.5" or "1st half Under 110.5" are no longer read as full-game totals.</li>
+<ul>
+<li>1st, 2nd and 3rd period, 1st to 4th quarter, and 1st and 2nd half over/under bets grade from the matching period, quarter or half score. In quarter-based sports, the 1st half is Q1 + Q2 and the 2nd half is Q3 + Q4. Overtime is never counted.</li>
+<li>A period bet grades only after that period is over and ESPN has the period scores. Otherwise it stays pending for manual grading.</li>
+<li>If a game went to overtime, 2nd half and 4th quarter bets stay manual, because books differ on whether overtime counts.</li>
+<li>Period moneylines and spreads are kept as manual bets, so they are never graded as full-game bets.</li>
+<li>Full-game over/under, spread and moneyline grading is unchanged.</li>
+</ul>
+<li><strong>Shared request limit:</strong> Trends ESPN requests, including the new period-score requests, now share one queue that runs at most 4 at a time. This fixes security's note from v22.8.85 about many requests running at once.</li>
+</ul>
+<p>The owner said "Go" at 8:40 AM CT, and security cleared md5 <code>c454172bcc20e0c5a0bf4c280660ef9b</code>. It was live-verified about 8:42 AM CT on <code>/</code>, <code>index.html</code>, <code>VenneySports.html</code> and <code>v22_8_86.html</code> (md5 <code>c454172bcc20e0c5a0bf4c280660ef9b</code>, 2,285,944 bytes). <code>/v22_8_85.html</code> stayed <code>59606ddd4769b19aec68974cf30273f2</code>. Built on live v22.8.85 (md5 <code>59606ddd4769b19aec68974cf30273f2</code>), which is the rollback. Hosting only: no Firestore rules change, no functions change, no new hosts or keys. Alt lines stay off, so no Odds API credits are spent. SHAs: <code>v22_8_86.html</code> <a href="https://github.com/Soulofmico/venneysports/commit/a074edffe4c9f480ce2554f688a9593264ea922c"><code>a074edff</code></a>, <code>VenneySports.html</code> <a href="https://github.com/Soulofmico/venneysports/commit/811290a101c6dd9d162d651e21c013b52d638761"><code>811290a1</code></a>, <code>index.html</code> <a href="https://github.com/Soulofmico/venneysports/commit/8cb5eb364f5447c5e89fedca281aac3f99304962"><code>8cb5eb36</code></a>.</p>
+<h3>v22.8.85 · shipped Thu Dec 10, 2026 · ~2:18 AM CST · replaced by v22.8.86</h3>
 <p>v22.8.85 is LIVE. It adds research to the Trends page and the matchup page for NBA, NFL, NHL, college basketball and college football. Everything comes from ESPN data the app already uses. When the data isn't there, the app says "not available" instead of guessing. The new sections are tap-to-open dropdowns with a one-line summary, and the longer explanations sit behind a small ⓘ button.</p>
 <ul>
 <li><strong>Key players out:</strong> an alert at the top of the matchup. "Key" means #1 on ESPN's depth chart, or a season average of 12+ points or 25+ minutes (basketball) or 0.5+ points per game (hockey). It shows each player's status and position. College says ESPN doesn't publish injury reports for college games.</li>
